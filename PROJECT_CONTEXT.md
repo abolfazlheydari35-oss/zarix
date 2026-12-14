@@ -484,3 +484,12 @@ General market-data rules:
 - **Files changed:** `PROJECT_CONTEXT.md` only. No application source code, assets, workflow, or runtime behavior changed.
 - **Tests/builds/device profiling:** Not run in this documentation-only update.
 - **Next:** Implement the Home screen redesign first, capture and inspect a real device screenshot, then proceed screen by screen. Profile the installed app in profile/release mode and record measured performance before/after optimization.
+
+
+## Visual reference handoff — 2026-12-14
+- Added `docs/design/GLASSMORPHISM_REFERENCE.md` as the detailed, authoritative visual implementation brief. It records the user's selected reference styles 2, 11, and 14; premium layered frosted glass; restrained integrated holographic reflections; five coordinated multi-color themes; screen-specific layouts; original asset/provenance rules; performance profiling; and actual-device visual acceptance criteria.
+- Updated `AGENTS.md` to require every AI coding agent to read the visual reference brief before UI work.
+- The selected reference projects are linked in the new document: Zhenya Kombarova's Glassmorphism Banking UI (Dribbble), Diana Larussa's Gold Investment App (Dribbble), and Cardex Wallet Liquid Glass (Behance). These are inspiration only; do not copy creator assets or designs verbatim.
+- **Reference image file status:** The repository now contains the reference guide and direct source-page links, not downloaded binary image copies. No binary reference images were committed because the available GitHub file-writing route used for this update handled UTF-8 text only, and the runtime could not download external image bytes. Do not claim that image files were uploaded. Source pages remain directly accessible from the guide.
+- **Code/assets/tests/build:** No application source code or app assets changed. No Flutter tests, APK build/install, screenshot review, or device performance profiling were run.
+- **Next:** If the user supplies image files or an authorized image source is available, add permitted reference images under `docs/design/references/` with creator/source/licence attribution. Then implement the UI redesign according to the guide, starting with Home and preserving existing financial logic and features.
