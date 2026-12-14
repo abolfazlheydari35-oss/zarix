@@ -80,12 +80,26 @@ MarketDataRepository repo(Fake a, Fake b, [MemoryStore? s]) =>
 Future<void> main() async {
   final engine = CalculationEngine(market);
 
-  await test('decimal is exact', () {
+  await test('decimal is exact, including small fractional values', () {
     eq(d('0.1') + d('0.2'), d('0.3'));
     eq(d('2.5').round(0), d('3'));
     eq(d('-2.5').round(0), d('-3'));
     eq(d('1.9999').truncate(3), d('1.999'));
     eq(d('1') / d('3') * d('3'), d('0.999999999999'));
+
+    // Multi-digit fractions must not be truncated or shifted.
+    eq(d('3.7676'), d('3.7676'));
+    eq(d('367.456'), d('367.456'));
+    eq(d('3.7676') + d('367.456'), d('371.2236'));
+    eq(d('3.7676') * d('0.1'), d('0.37676'));
+    eq(d('367.456') / d('10'), d('36.7456'));
+
+    // The fixed-point representation preserves up to 12 decimal places.
+    eq(d('0.0001'), d('0.0001'));
+    eq(d('0.000000001'), d('0.000000001'));
+    eq(d('0.000000000001'), d('0.000000000001'));
+    eq(d('0.000000000001') * d('10'), d('0.00000000001'));
+    eq(d('-0.000000001'), d('-0.000000001'));
   });
   await test('parses Persian input, decimal comma and slash safely', () {
     eq(Dec.tryParse('۵۰٬۰۰۰٬۰۰۰'), d('50000000'));
