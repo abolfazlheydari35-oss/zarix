@@ -200,7 +200,7 @@ Rules:
 
 
 ### 2026-12-14 — Themes, professional motion, and illustrated coin cards requested
-- User wants several selectable visual themes, not just one fixed dark appearance. Keep the frosted-glass visual direction as the primary/default design direction, and plan multiple coherent theme presets (for example: dark charcoal/champagne, light premium, and a deeper midnight variant). Theme changes must update the whole app consistently: surfaces, text, borders, chart colors, status colors, and navigation. Do not treat themes as unrelated screen skins; preserve readability and contrast in every theme.
+- User wants exactly five selectable color palettes. The five current palettes are defined in the latest "Theme count clarified" requirement below. Earlier three-theme suggestions are superseded and must not be used or retained as active options. Theme changes update colors only; the single design system remains unchanged.
 - User also wants professional animations throughout key interactions. Use purposeful, polished motion for navigation/transitions, card and chart updates, theme switching, and calculator feedback. Keep animations smooth, restrained, consistent, and performant; respect reduced-motion/accessibility preferences where practical. Avoid decorative motion that delays tasks or makes financial figures hard to read.
 - User wants coin prices presented with a visual of each coin's own recognizable/original design, rather than generic identical coin icons. Plan individual visual assets/cards for each supported coin type (Emami, full Bahar Azadi where applicable, half, quarter, and gram coin), matching the correct real coin design and clearly pairing the image with its name, verified price, unit, source, and update time. Do not invent coin artwork or imply a generic illustration is an authentic coin. Verify the correct design/reference for each coin before adding assets; use properly sourced/licensed imagery or create clearly labeled original illustrations based on verified references.
 - These are product/design requirements only. No UI source code or assets were changed in this session; no tests, builds, live API checks, or device checks were run.
@@ -208,9 +208,10 @@ Rules:
 
 
 ### Theme clarification — one consistent design system, palette-only variants
-- Clarification from the user: all themes must retain exactly the same overall visual style, layout language, glassmorphism treatment, component shapes, typography hierarchy, spacing, and animation behavior. "Multiple themes" means **color palettes only**, not different design styles or UI layouts.
-- Build one shared design system and let users switch between coordinated color schemes (for example charcoal/champagne, light neutral/gold, and midnight/navy). Theme changes may alter background/surface/text/accent/status/chart colors and contrast treatments as needed, but must not redesign components or change the app's visual identity.
-- All themes should preserve the same frosted-glass character and consistent component styling; adapt glass tint/border/shadow colors to the selected palette while keeping content readable.
+- Clarification from the user: all themes retain exactly the same overall visual style, layout language, glassmorphism treatment, component shapes, typography hierarchy, spacing, and animation behavior. "Themes" means **color palettes only**, not different design styles or UI layouts.
+- Use one shared design system. Theme changes may alter coordinated background/surface/text/accent/status/chart colors, but must not redesign components or change the app's visual identity.
+- All themes preserve the same frosted-glass character and component styling; adapt glass tint/border/shadow colors to the selected palette while keeping content readable.
+- The three palette examples originally mentioned in this clarification were provisional and are superseded by the definitive five-palette list below.
 
 
 ### Theme count clarified — five color palettes
@@ -218,3 +219,10 @@ Rules:
 - All five must use the same single ZARIX design system: identical layouts, components, typography, spacing, shapes, glassmorphism/frosted-glass treatment, and motion language. Only coordinated colors change.
 - Suggested palette set (final exact color tokens can be tuned during UI implementation): (1) Charcoal + Champagne Gold, (2) Light Ivory + Gold, (3) Midnight Navy + Soft Gold, (4) Deep Emerald + Warm Gold, (5) Graphite + Silver/Platinum.
 - Apply each palette consistently across backgrounds, glass surfaces/tints, text, borders, accent colors, market up/down indicators, charts, and navigation. Preserve contrast and accessibility in all five.
+
+
+### 2026-12-14 — User clarification: later changes replace earlier requirements
+- User explicitly clarified that when they give a new instruction changing a previous requirement, update the active specification by replacing/removing the superseded requirement, rather than accumulating contradictory old and new options.
+- Applied here: removed the earlier three-theme palette examples as active requirements. The active requirement is exactly five palettes, listed in "Theme count clarified" above. Do not offer the old three as an additional set or preserve them as active alternatives.
+- General rule: maintain one authoritative current requirement per decision. When a user revises it, edit the old requirement/log summary to mark it superseded and update the current specification. Preserve historical audit information only where needed, clearly labeled as superseded; never let historical notes conflict with the current active spec.
+- No application code/assets changed. No tests/builds run.
