@@ -354,6 +354,21 @@ Future<void> main() async {
     );
   });
 
+  // Real response from GitHub Actions run 49213774483, filtered to the
+  // twelve ids ZARIX uses (https://nerkhara.com/api/v1/latest.json).
+  await test('parses the real NerkhAra sample', () {
+    final list = NerkhAraProvider.parse(
+      File('test/fixtures/nerkhara_latest.json').readAsStringSync(),
+      DateTime.utc(2026, 12, 14, 5),
+    );
+    final m = {for (final x in list) x.instrument: x};
+    eq(m.length, Instrument.values.length);
+    eq(m[Instrument.usd]!.price, d('290250'));
+    eq(m[Instrument.gold18]!.price, d('25465736.5'));
+    eq(m[Instrument.xau]!.price, d('3703.92'));
+    eq(m[Instrument.usd]!.marketTime, DateTime.utc(2026, 12, 14, 4, 31, 48));
+  });
+
   await test('history validates the unit', () {
     String body(String currency, {String symbol = 'USD_IRR_FREE'}) =>
         jsonEncode({
