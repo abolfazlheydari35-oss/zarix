@@ -104,6 +104,13 @@ Future<void> main() async {
   await test('parses Persian input, decimal comma and slash safely', () {
     eq(Dec.tryParse('۵۰٬۰۰۰٬۰۰۰'), d('50000000'));
     eq(Dec.tryParse('۳٫۵'), d('3.5'));
+    eq(Dec.tryParse('3.7676'), d('3.7676'));
+    eq(Dec.tryParse('367.456'), d('367.456'));
+    eq(Dec.tryParse('۳٫۷۶۷۶'), d('3.7676'));
+    eq(Dec.tryParse('۰٫۰۰۰۰۰۰۰۰۱'), d('0.000000001'));
+    eq(Dec.tryParse('0.000000000001'), d('0.000000000001'));
+    eq(Dec.tryParse('3,7676'), d('3.7676'));
+    eq(Dec.tryParse('367,456'), d('367456')); // valid thousands grouping
     eq(Dec.tryParse('3,5'), d('3.5'));
     eq(Dec.tryParse('۳,۵'), d('3.5'));
     eq(Dec.tryParse('3/5'), d('3.5'));
