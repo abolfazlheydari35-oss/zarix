@@ -40,9 +40,9 @@ if [ -f android/app/build.gradle.kts ]; then
   cat >> android/app/build.gradle.kts <<'KOTLIN'
 
 // ZARIX stable signing: values are generated from GitHub Actions secrets.
-val zarixSigningProperties = java.util.Properties()
+val zarixSigningProperties = Properties()
 val zarixSigningPropertiesFile = rootProject.file("key.properties")
-java.io.FileInputStream(zarixSigningPropertiesFile).use {
+FileInputStream(zarixSigningPropertiesFile).use {
     zarixSigningProperties.load(it)
 }
 android {
@@ -64,6 +64,8 @@ android {
     }
 }
 KOTLIN
+  # Kotlin imports must be at the top of the file.
+  sed -i '1i import java.io.FileInputStream\nimport java.util.Properties' android/app/build.gradle.kts
 elif [ -f android/app/build.gradle ]; then
   cat >> android/app/build.gradle <<'GROOVY'
 
