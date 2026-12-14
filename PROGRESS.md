@@ -8,7 +8,7 @@
 نسخه‌ی **۱.۱.۰** با همان امضای قبلی ساخته شده و روی نسخه‌ی قبلی نصب می‌شود.
 
 ## دانلود APK
-[ZARIX-v1.1.0.apk](https://github.com/abolfazlheydari35-oss/zarix/releases/download/v1.1.0/ZARIX-v1.1.0.apk)
+[ZARIX-1.1.0.apk](https://github.com/abolfazlheydari35-oss/zarix/raw/apk-download/ZARIX-1.1.0.apk)
 
 ## تغییرات ۱.۱.۰
 - طلا، سکه و ارز هرکدام یک ردیف دارند؛ با کشیدن انگشت به چپ قیمت بعدی می‌آید.
