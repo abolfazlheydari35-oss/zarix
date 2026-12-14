@@ -22,8 +22,8 @@
 
 ### Themes, visual identity, and motion — current approved requirements
 
-- Use exactly **five selectable color palettes**: **Dark Gold** (default; charcoal and champagne gold), **Light Gold** (ivory/cream, white and gold), **Midnight** (deep navy and soft gold), **Emerald** (deep emerald and warm gold), and **Platinum** (graphite and silver/platinum).
-- All five palettes share one identical design system. Theme selection changes colors only; it must not change page layouts, component designs, typography, spacing, shapes, image treatment, or animation behavior.
+- Use exactly **six selectable color palettes**: **Dark Gold** (default; charcoal and champagne gold), **Light Gold** (ivory/cream, white and gold), **Midnight** (deep navy and soft gold), **Emerald** (deep emerald and warm gold), **Platinum** (graphite and silver/platinum), and **Purple** (deep violet/plum, charcoal, subtle lavender glass reflections, restrained champagne/silver highlights, and warm off-white text). Purple is an approved sixth theme, not a replacement.
+- All six palettes share one identical design system. Theme selection changes colors only; it must not change page layouts, component designs, typography, spacing, shapes, image treatment, or animation behavior.
 - **The approved visual direction is Luxury Minimalism + restrained Glassmorphism.** The current installed UI screenshot was explicitly rejected by the user: it feels cluttered, visually generic, poorly arranged, and not like the agreed premium glass design. Do not treat the current screenshot as an accepted design reference.
 - The app must feel calm, elegant, premium, spacious, and immediately understandable. Prioritize a clear visual hierarchy, generous negative space, aligned elements, consistent spacing, restrained typography, and a small number of meaningful focal points. Never cram unrelated cards, shortcuts, labels, icons, and prices together.
 - Each screen must have one clear primary focus. Secondary information should be quieter and smaller. Group related actions together, use consistent alignment and card dimensions, and avoid duplicated information or decorative controls that do not help the user.
@@ -487,9 +487,18 @@ General market-data rules:
 
 
 ## Visual reference handoff — 2026-12-14
-- Added `docs/design/GLASSMORPHISM_REFERENCE.md` as the detailed, authoritative visual implementation brief. It records the user's selected reference styles 2, 11, and 14; premium layered frosted glass; restrained integrated holographic reflections; five coordinated multi-color themes; screen-specific layouts; original asset/provenance rules; performance profiling; and actual-device visual acceptance criteria.
+- Added `docs/design/GLASSMORPHISM_REFERENCE.md` as the detailed, authoritative visual implementation brief. It records the user's selected reference styles 2, 11, and 14; premium layered frosted glass; restrained integrated holographic reflections; six coordinated multi-color themes; screen-specific layouts; original asset/provenance rules; performance profiling; and actual-device visual acceptance criteria.
 - Updated `AGENTS.md` to require every AI coding agent to read the visual reference brief before UI work.
 - The selected reference projects are linked in the new document: Zhenya Kombarova's Glassmorphism Banking UI (Dribbble), Diana Larussa's Gold Investment App (Dribbble), and Cardex Wallet Liquid Glass (Behance). These are inspiration only; do not copy creator assets or designs verbatim.
 - **Reference image file status:** The repository now contains the reference guide and direct source-page links, not downloaded binary image copies. No binary reference images were committed because the available GitHub file-writing route used for this update handled UTF-8 text only, and the runtime could not download external image bytes. Do not claim that image files were uploaded. Source pages remain directly accessible from the guide.
 - **Code/assets/tests/build:** No application source code or app assets changed. No Flutter tests, APK build/install, screenshot review, or device performance profiling were run.
 - **Next:** If the user supplies image files or an authorized image source is available, add permitted reference images under `docs/design/references/` with creator/source/licence attribution. Then implement the UI redesign according to the guide, starting with Home and preserving existing financial logic and features.
+
+
+### 2026-12-14 — User-approved Purple theme added
+- **Requirement update:** The user explicitly requested that the purple color direction from the uploaded glass reference be added to the theme choices. This supersedes the earlier five-theme count. The current approved set is six selectable palettes: Dark Gold (default), Light Gold, Midnight, Emerald, Platinum, and Purple.
+- **Purple palette definition:** deep violet/plum foundations balanced with charcoal/graphite surfaces; subtle lavender/lilac-tinted glass and reflections; restrained champagne or soft-silver highlights; warm off-white text; semantic green/red remain distinct for market movement. Avoid neon, candy-like saturation, or an all-purple interface.
+- **Unchanged:** all six themes share identical layouts, components, geometry, typography, spacing, glass treatment, assets, and motion. Theme switching changes coordinated color tokens only.
+- **Reference:** `docs/design/Screenshot 2026-12-14 093938.png`; use it as inspiration for violet-tinted glass material, not as a screen/layout or exact palette to copy.
+- **Documentation changed:** `PROJECT_CONTEXT.md` and `docs/design/GLASSMORPHISM_REFERENCE.md`. This is a specification update only; Flutter/Dart source code, app assets, tests, APK, and runtime behavior were not changed. No build or device test was run.
+- **Next implementation requirement:** update theme definitions and Settings theme picker to expose all six options, then test Purple contrast/readability alongside Dark Gold and at least one other palette.
