@@ -400,3 +400,9 @@ General market-data rules:
 - **Error:** pushing tag `v1.0.0` from the editing session was refused (HTTP 403), so no GitHub Release exists yet. Publishing a release named `v1.0.0` in the GitHub web page will attach the APK.
 - **Not run:** physical phone, update-install between two different builds (BUG-002), calculator interaction on a device, visual and scrolling check (BUG-007), chart pull-to-refresh (BUG-003).
 - **Next:** user installs on a phone and reports problems.
+
+### 2026-12-14 09:05 (+03:30) — Claude (session 01AyXgZM4FfZXEmPVEqjbqrQ): status update (documentation only)
+- User asked for the repository to record the current state. Updated `PROGRESS.md` and this log; no code or workflow change.
+- State: version 1.0.0 verified in CI run 49218281621 (artifact `zarix-apk`, ID 16718999820). No GitHub Release exists yet; waiting for the user to publish `v1.0.0` in the web page so the workflow attaches the APK.
+- Do not add `[skip ci]` to the head commit before that release: the tag build would be skipped.
+- Open: BUG-002, BUG-003, BUG-007, GAP-001, calculator audit, physical-phone test.
