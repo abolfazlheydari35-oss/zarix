@@ -77,13 +77,76 @@ F. Jewelry price estimator — weight, purity, making fee, seller profit, adjust
 Calculations should update as inputs change, use reliable decimal arithmetic and appropriate financial rounding, and never calculate from formatted display strings. Jewelry tax must be configurable and clearly described as an estimate; do not hardcode legal tax rules without checking current official requirements.
 
 ### Market data and API requirements
-Candidate sources in the original brief:
-- Primary candidate: NerkhAra documentation at https://nerkhara.com/en/api/ and candidate endpoint https://nerkhara.com/api/v1/latest.json
-- Backup candidate: Iran Market at https://iran-market.github.io/
-- Candidate Iran Market files: `data/popular.json`, `data/latest-toman.json`, and `data/symbols.json` in the project's GitHub Pages repository.
 
-Rules:
-- Verify actual responses, field names, symbols, units, timestamps, and TRY availability. Documentation examples alone are not proof.
+**Current provider plan:** NerkhAra is the intended primary source; Iran Market (TGJU) remains the secondary fallback. This is the approved provider order in the current app wiring, but NerkhAra's Dart provider is still a stub and is not yet delivering prices. Do not describe the app as integrated with NerkhAra until the provider parser and tests are implemented.
+
+- Primary: NerkhAra — https://nerkhara.com/en/api/
+- Bulk latest endpoint: https://nerkhara.com/api/v1/latest.json
+- API index/schema catalogue: https://nerkhara.com/api/v1/index.json
+- Secondary: Iran Market — https://iran-market.github.io/
+- Current Iran Market quote endpoint: `data/latest-toman.json`; historical data is read from the provider's `data/history/` paths.
+
+#### NerkhAra API — verified contract and implementation notes (checked 2026-12-14)
+
+**Verification status**
+- The official API documentation and live `index.json` were inspected. The index identifies the version as `nerkhara/v1`, lists the endpoint templates, units, methods, and supported IDs.
+- GitHub Actions run **#27**, run ID `49197244215`, successfully fetched `https://nerkhara.com/api/v1/latest.json` and the API documentation with `curl`. The first 4,000 bytes of the actual response were printed in the job log and an `api-samples` artifact (ID `16711380249`) was uploaded. This proves that the bulk endpoint was reachable from that runner at that time; it does not prove continuous uptime or that ZARIX's Dart mapper works.
+- The response sample showed a root object with `api`, `generated_utc`, `attribution`, `documentation`, root `stale`, and an `items` array. The USD item included the fields listed below. The API index independently confirms the ZARIX target IDs listed in the mapping table.
+- Important distinction: the same workflow's Dart live check printed `NerkhAra: notConfigured (0)` because `NerkhAraProvider.fetch()` still throws `ProviderNotConfigured`. The live-check step is marked `continue-on-error`; its green step conclusion must not be interpreted as a successful NerkhAra integration.
+
+**Endpoints**
+- `GET https://nerkhara.com/api/v1/latest.json` — bulk latest response; documented JavaScript example reads the `items` array and finds an item by `id`. This is the preferred ZARIX polling endpoint: one request can supply all required instruments.
+- `GET https://nerkhara.com/api/v1/latest/{id}.json` — one instrument; response wraps the rate in `item`.
+- `GET https://nerkhara.com/api/v1/index.json` — catalogue of IDs, families, names, units, history availability, endpoint templates, and terms. Use for development/schema discovery, not on every price refresh.
+- `GET https://nerkhara.com/api/v1/history/{id}.json` or `.csv` — historical daily series for supported IDs.
+- `GET https://nerkhara.com/api/v1/openapi.json` — OpenAPI 3.1 description.
+- `GET https://nerkhara.com/data/days-{jalali_year}.json` — daily rates by Jalali year.
+
+**Response shape and fields**
+- Bulk response: root metadata plus `items: []`; each element is a rate object.
+- Single-rate response: root metadata plus `item: {}`.
+- Rate fields documented and observed in the sample: `id`, `family`, `name.en`, `name.fa`, `unit`, `price`, `price_irt`, `change_pct`, `low_24h`, `high_24h`, `spread_pct`, `sources`, `method`, `as_of`, `updated_utc`, `stale`, `page.fa`, `page.en`, and `history.json/csv/first/last`. Some values are legitimately null or unavailable; never assume every optional field is populated.
+- `generated_utc` is when the response file was generated. It is **not** the individual quote timestamp.
+- `updated_utc` is when that rate was read/updated and is the timestamp to retain for the quote. `as_of` is the market date described by a once-daily published value; retain it if the data model is extended to expose it.
+- `price` is denominated by `unit`: `IRT` = toman (1 toman = 10 rial), `USD` = US dollars, and `USDT` = Tether. Do not treat USDT as USD. For ZARIX's current target instruments, all local rates are `IRT`, while XAU is `USD`.
+- `change_pct` is the percentage change over 24 hours where available. `sources` and `spread_pct` describe source count and spread. `method` may be `average`, `lead`, `derived`, `volume-weighted`, or `published`. A `derived` value is calculated from the dollar and an international rate; a `published` value may be published once daily.
+- Root and per-item `stale` fields exist. Check the per-item flag as well as timestamp age and plausibility; never trust the flag alone. A missing rate may be omitted, and optional fields may be null.
+
+**ZARIX instrument-to-ID mapping confirmed in the NerkhAra index**
+| ZARIX instrument | NerkhAra ID | Unit in index | History listed |
+|---|---|---|---|
+| USD | `usd` | IRT | yes |
+| EUR | `eur` | IRT | yes |
+| TRY | `try` | IRT | yes |
+| 18K gold / gram | `gold-18k` | IRT | yes |
+| 24K gold / gram | `gold-24k` | IRT | yes |
+| Gold mesghal | `gold-mesghal` | IRT | yes |
+| Emami coin | `coin-emami` | IRT | yes |
+| Bahar Azadi coin | `coin-bahar-azadi` | IRT | yes |
+| Half coin | `coin-half` | IRT | yes |
+| Quarter coin | `coin-quarter` | IRT | yes |
+| Gram coin | `coin-gram` | IRT | yes |
+| International gold ounce | `xau` | USD | yes |
+
+The index confirms that these IDs are defined and that history is listed for them. It does **not** guarantee that every item has a usable price in every latest response: the parser must handle an omitted item, null optional values, or a stale quote without inventing a value. Do not expand ZARIX's displayed instruments merely because NerkhAra offers many other IDs.
+
+**Access, cadence, limits, and attribution**
+- The provider documents the API as free, including commercial use, with no API key or sign-up required.
+- The data is rebuilt every 10 minutes. ZARIX should normally make one bulk request per scheduled refresh, not one request per instrument. The provider documents 10 requests/second per address with a burst of 60; requests beyond the limit receive HTTP 429. Polling more frequently than once a minute is not useful.
+- The provider's terms require naming NerkhAra and linking to `https://nerkhara.com` where the figures are shown, and retaining the time each figure was read. A link hidden only in Settings does not satisfy the published wording. Keep the attribution subtle, but visible on screens displaying its figures, and preserve the quote timestamp.
+- NerkhAra describes its values as Tehran free-market readings, not the Central Bank's official rates or trade quotes, and provides no warranty. Its terms also state that it grants no rights in underlying source data; review source-data rights before any redistribution beyond displaying the API results.
+
+**Required Dart implementation behavior**
+1. Fetch the bulk `latest.json` once per refresh using the existing HTTPS fetcher; parse `items` by exact `id`. Do not issue 12 separate requests for the 12 current instruments.
+2. Map only the 12 IDs in the table above. Require a numeric positive `price`, a supported `unit`, and a parseable `updated_utc`; reject missing, malformed, future-dated, implausible, or stale data according to shared validation rules.
+3. Normalize `IRT` directly to ZARIX's internal toman convention. Keep `USD` values as USD for XAU. Reject unexpected units; never silently convert `USDT` to `USD` or infer a unit from an ID.
+4. Set `sourceId: 'nerkhara'`, `fetchedAt` to the actual fetch time in UTC, `marketTime` from `updated_utc`, `changePct` from `change_pct` when numeric, and `providerStale` from the per-item `stale` flag. Keep the full quote from one provider; do not merge fields from Iran Market.
+5. Handle absent items and null optional fields independently. A null `change_pct` is not a reason to discard an otherwise valid price. Preserve `sources`, `spread_pct`, `method`, and `as_of` in an extended quote metadata model only if the UI/review workflow needs them; do not overload `price` or `marketTime`.
+6. Add fixtures copied from an actual response (with retrieval time and endpoint documented) and tests for each mapping, IRT/USD handling, USDT rejection, null optional fields, missing IDs, malformed JSON, invalid/future timestamps, stale flags, and partial responses.
+7. Keep the existing repository selection policy: NerkhAra is primary; Iran Market fills missing/failed/stale primary quotes. A selected quote must retain its own source ID and timestamp. If both providers have a quote and prices differ beyond the existing review threshold, flag it for review; never average the providers together.
+8. Keep history integration separate from current quotes. NerkhAra's daily history may be evaluated later, but do not replace the current Iran Market history path until the history schema and units are independently inspected and tested.
+
+General market-data rules:
 - Never use random, fabricated, or guessed prices.
 - Validate timestamp and value plausibility; do not trust a `stale=false` flag by itself.
 - Cache valid data and use controlled refresh intervals.
@@ -126,7 +189,7 @@ Rules:
 - `lib/ui/screens/charts.dart`: history/chart interface.
 - `lib/ui/screens/settings.dart`: preferences, source status, privacy, and app information.
 - `packages/zarix_core/lib/src/models.dart`: financial instruments, quote/snapshot and related models.
-- `packages/zarix_core/lib/src/providers.dart`: provider interfaces, HTTPS fetch, price validation, Iran Market mapping, and NerkhAra provider.
+- `packages/zarix_core/lib/src/providers.dart`: provider interfaces, HTTPS fetch, shared price validation, Iran Market mapping, and the currently unimplemented NerkhAra provider stub.
 - `packages/zarix_core/lib/src/repository.dart`: source selection/fallback/cache orchestration.
 - `packages/zarix_core/lib/src/calculator.dart`: financial calculation engine.
 - `packages/zarix_core/lib/src/decimal.dart`: fixed-point decimal arithmetic.
@@ -149,10 +212,10 @@ Rules:
 - GitHub Actions workflow is configured to run core tests, optional live checks, Flutter analysis/tests, and debug/release APK builds.
 
 ### Explicitly incomplete or requiring verification
-1. **NerkhAra is not implemented.** `NerkhAraProvider.fetch()` currently throws `ProviderNotConfigured`. Its source comment explicitly says it must not be implemented until the real response has been inspected. The CI workflow attempts to download an API sample and documentation, but both commands are marked `continue-on-error`; this does not prove that the endpoint is reachable or correctly understood.
-2. **Live market reliability is not yet proven.** Iran Market mapping has a checked-in fixture and test expectations, but current provider availability, timestamps, symbols, units, coverage (especially TRY), and freshness must be checked against actual current responses before release.
-3. **History is daily-close data.** There is no intraday history in the inspected implementation. Do not imply charts are live or intraday. Availability varies by instrument.
-4. **Visual/runtime verification remains necessary.** Reading UI code does not establish that the app looks correct on a real Android device or across screen sizes.
+1. **NerkhAra API is reachable and its schema/IDs are now documented, but the app provider is not implemented.** Official documentation and the live index were inspected; GitHub Actions run #27 successfully fetched the bulk JSON and docs and uploaded a sample artifact. However, `NerkhAraProvider.fetch()` still throws `ProviderNotConfigured`, and the same run's live-check output explicitly reported `NerkhAra: notConfigured (0)`. The actual response has not yet been parsed by a Dart provider or covered by provider-mapping tests. The old code comment's prerequisite (inspect a real response) has now been met; implementation and tests are the next task.
+2. **Live market reliability is not yet proven.** Run #27's live-check output showed Iran Market (TGJU) returning 12 quotes, including TRY and all 12 current ZARIX instruments, but most local quote timestamps were already delayed at that run; XAU was current. This is a dated observation, not a guarantee of current availability. NerkhAra's HTTP endpoint was reachable, but its items have not yet been mapped/validated by app code.
+3. **History is daily-close data and cache refresh is incomplete.** The current repository reads Iran Market daily closes only; it has no intraday history. `HistoryRepository` memoizes each instrument indefinitely and chart pull-to-refresh only refreshes current quotes, not history. Do not imply charts are live or intraday. Availability varies by instrument.
+4. **Visual/runtime verification remains necessary.** The approved specification calls for five palettes and frosted-glass primary cards/panels, but the current theme code exposes only a dark/light toggle and `Panel` uses opaque card surfaces without blur. Reading UI code does not establish device appearance or responsive behavior.
 5. **Build/test state is unknown until CI or local commands are run.** The existence of a workflow is not evidence that a build passed. Check the latest workflow run and artifacts before reporting success.
 6. **Security and repository visibility need a deliberate check.** Do not assume the repository is private merely because the original brief requests privacy. Check visibility and scan for accidentally committed secrets before any release or change in access.
 7. **Feature-by-feature acceptance is not complete.** Compare all six calculator modes and all requested screens against the brief; distinguish a present UI from a complete, correctly tested feature.
@@ -177,14 +240,15 @@ Rules:
 
 ## 6. Current priority order
 
-1. Check latest CI workflow result and whether the debug/release APK artifacts were produced.
-2. Verify live Iran Market response and its symbol/unit/timestamp coverage; particularly confirm TRY and all intended instruments.
-3. Inspect and, only with verified schema, implement NerkhAra or explicitly decide/document that it remains disabled and Iran Market is the supported source.
-4. Audit every calculator mode and compare behavior to the original brief.
-5. Validate charts/history coverage and clearly label unavailable instruments/ranges.
-6. Run tests, static analysis, and device/screen-size checks; fix all material defects.
-7. Review privacy, repository visibility, permissions, and secret exposure.
-8. Produce and verify a release APK; document installation and known limitations.
+1. Fix the current `flutter analyze` failure (BUG-006) and rerun CI; do not attempt to claim an APK until analysis, tests, and both builds complete.
+2. Implement `NerkhAraProvider` from the verified bulk response contract in Section 2; add a real captured fixture and complete mapping/validation tests for the 12 target IDs.
+3. Verify NerkhAra-to-Iran-Market fallback, per-quote provenance, stale handling, disagreement flags, and current live coverage.
+4. Fix and test history cache invalidation/refresh and historical unit validation (BUG-003 and BUG-005).
+5. Audit every calculator mode and compare behavior to the original brief.
+6. Implement the approved five color palettes and restrained frosted-glass treatment; verify on Android screen sizes.
+7. Run full tests, static analysis, live checks, and device/screen-size checks; fix all material defects.
+8. Review privacy, repository visibility, permissions, and secret exposure.
+9. Produce and verify a release APK; document installation and known limitations.
 
 ## 7. AI change, error, and build log
 
@@ -236,25 +300,38 @@ Rules:
 - **Acceptance checks:** Confirm the workflow succeeds with the configured secrets; verify debug and release APK signatures use the configured certificate; build two APKs from separate workflow runs and verify the second installs as an update over the first while preserving app data. No signing/build/update verification has been completed yet.
 
 ### BUG-003 — Chart history does not refresh during the app session
-- **Status:** Open — reported by the latest external code review; not independently reproduced in this session.
+- **Status:** Confirmed by source inspection; runtime reproduction still pending.
 - **Affected area:** `packages/zarix_core/lib/src/history.dart`, `HistoryRepository`, and chart refresh/pull-to-refresh wiring in `lib/ui/screens/charts.dart`.
-- **Reported behavior:** History is retained in memory without an effective expiry/invalidation path, so refresh actions and pull-to-refresh may continue showing old chart data until the app is closed.
-- **Required investigation/fix:** Trace repository cache lifetime, refresh callbacks, and UI state updates. Add a controlled history cache policy and explicit invalidation/reload path. Ensure refresh actually fetches or reloads data and updates the chart without requiring app restart.
+- **Evidence:** `HistoryRepository.load()` memoizes results in `_memory` with no expiry/invalidation API. The chart screen's `Page` pull-to-refresh calls `AppState.refresh()` for current quotes; it does not clear/reload its history future. Thus the reported stale-history behavior is supported by the current code path, though no device/runtime reproduction was performed in this session.
+- **Required fix:** Add a controlled history cache policy and explicit invalidation/reload path. Ensure refresh actually fetches or reloads data and updates the chart without requiring app restart.
 - **Acceptance checks:** Tests prove cached data is reused within its intended lifetime, expired/invalidated data is reloaded, refresh updates visible chart state, and failures retain safe/clearly stale data rather than fabricating values.
 
 ### BUG-004 — Only one functioning market-data provider is available
-- **Status:** Open — consistent with the previously documented NerkhAra stub; provider availability still requires live verification.
-- **Affected area:** `packages/zarix_core/lib/src/providers.dart` and `packages/zarix_core/lib/src/repository.dart`.
-- **Reported behavior:** Iran Market is currently the only functioning provider; `NerkhAraProvider.fetch()` remains unconfigured. If Iran Market is unavailable, there may be no independent fallback. Cross-provider comparison/review status cannot work as intended with only one source.
-- **Required investigation/fix:** Inspect an actual NerkhAra response and verify schema, symbols, units, timestamps, access conditions, and coverage before implementing it. Do not guess fields or claim it is a valid fallback based only on documentation. If it cannot be verified, keep it disabled and clearly document the limitation.
+- **Status:** Open — NerkhAra's HTTP endpoint and API schema are verified, but the Dart provider is still unimplemented.
+- **Affected area:** `packages/zarix_core/lib/src/providers.dart`, `packages/zarix_core/lib/src/repository.dart`, and provider tests.
+- **Evidence:** The bulk endpoint returned HTTP success in GitHub Actions run #27 and a real JSON sample was logged/artifacted. The same run's live check printed `NerkhAra: notConfigured (0)`; source inspection confirms `fetch()` still throws `ProviderNotConfigured`. Iran Market returned 12 usable quotes in that run.
+- **Required fix:** Implement the verified mapping contract in Section 2; add fixture-based tests for all target IDs, units, timestamp/stale handling, partial/malformed responses, and source provenance. Then verify primary/fallback selection and live results. Do not mark resolved merely because the endpoint is reachable.
 - **Acceptance checks:** Provider mapping and fallback tests use verified fixtures; live checks confirm current coverage where possible; source and timestamp remain attached to each quote; disagreement/abnormality is flagged without silently blending provider values.
 
 ### BUG-005 — Historical chart prices do not validate their currency unit
-- **Status:** Open — reported by the latest external code review; not independently reproduced in this session.
+- **Status:** Confirmed by source inspection; source-schema/runtime impact still needs verification.
 - **Affected area:** `packages/zarix_core/lib/src/history.dart` and historical data mapping/normalization.
-- **Reported behavior:** Current quotes reportedly validate Rial/Toman units, but historical chart values do not consistently validate units. If the source changes units, chart values could be wrong by a factor of ten without a visible error.
-- **Required investigation/fix:** Trace the historical source schema and normalization path. Validate/normalize the unit for each historical series using verified source metadata; reject or mark unknown-unit data unavailable rather than guessing.
+- **Evidence:** `HistoryRepository.parse()` reads only `data[].t` and `data[].close`; it does not inspect or validate currency/unit metadata. The current Iran Market history response schema and whether it supplies unit metadata must be checked before selecting the correct normalization strategy.
+- **Required fix:** Verify the historical source schema, then validate/normalize each series using explicit source metadata; reject or mark unknown-unit data unavailable rather than guessing. Add tests for Rial, Toman, unknown/missing unit, and unit changes.
 - **Acceptance checks:** Add tests for Rial, Toman, unknown/missing unit, and unit changes across responses. Verify chart values are normalized consistently with current quotes and never silently shift by 10x.
+
+
+### BUG-006 — Flutter analyzer rejects converter swap assignment
+- **Status:** Confirmed by GitHub Actions run #27; open.
+- **Affected area:** `lib/ui/screens/calculator.dart:166`.
+- **Evidence:** Run #27 (`49197244215`) failed `flutter analyze --no-fatal-infos` with two `pattern_assignment_not_local_variable` errors at line 166, columns 46 and 52. The expression assigns a record pattern to the State fields `from` and `to`; Dart only permits that pattern assignment for local variables.
+- **Required fix:** Replace the record-pattern assignment with a normal `setState(() { final temp = from; from = to; to = temp; })` block (or another analyzer-approved equivalent). Re-run analyzer and all relevant tests; verify the converter swap still works.
+
+### BUG-007 — Approved five-palette / frosted-glass design is not implemented
+- **Status:** Confirmed by source inspection; open.
+- **Affected area:** `lib/app/theme.dart`, `lib/app/state.dart`, `lib/ui/screens/settings.dart`, and `lib/ui/widgets/widgets.dart`.
+- **Evidence:** The current theme model defines only `ZarixColors.dark` and `ZarixColors.light`; Settings exposes a binary dark-theme switch. The shared `Panel` widget uses a solid `c.card` Material surface and has no blur/translucency implementation. This does not yet meet the approved five palettes or restrained frosted-glass requirements in Section 2.
+- **Required fix:** Implement the five approved color palettes in one shared design system; theme selection must change colors only. Apply restrained frosted-glass treatment to primary price cards/prominent panels, preserve contrast/performance, and add UI/state tests plus Android visual checks.
 
 ### Bug-list maintenance policy
 - Keep this section limited to **currently unresolved** bugs. Do not leave fixed/verified bugs here.
@@ -308,3 +385,13 @@ Rules:
 - After the change, the same session must append a result note recording what actually changed, files affected, tests/builds actually run, their outcomes, and remaining errors or unresolved items. Keep the pre-change note and post-change record; do not overwrite or erase either.
 - This is a documentation/workflow requirement. No application source code was changed in this session. No tests, analysis, or builds were run.
 - Next: update the relevant explanatory note with a timestamped pre-change entry before each future code-edit session, then append its factual outcome after the work.
+
+### 2026-12-14 06:58 (+03:30) — NerkhAra API verified; project handoff updated
+- Read `AGENTS.md` and all of `PROJECT_CONTEXT.md`, including the full chronological log and active bug list, before editing documentation.
+- Reviewed the repository tree (66 entries) and the current application/core source, provider/repository/models, history and calculator logic, screens/widgets, tests, Android setup script, pubspecs, and GitHub Actions workflow. No application source or runtime code was changed.
+- Verified the official NerkhAra API documentation and live `index.json`; recorded endpoint templates, response envelope/fields, units, timestamps, methods, limits, attribution terms, history endpoints, and the 12 current ZARIX instrument-ID mappings in Section 2.
+- Verified GitHub Actions run #27 (`49197244215`, commit `a08eab179485f0547c22536b2e2b7089c8e266cc`): Android setup succeeded; core tests passed; the live-check output reported NerkhAra `notConfigured (0)` and Iran Market `ok (12)`; `curl` fetched the NerkhAra bulk JSON and docs and uploaded artifact `api-samples` (ID `16711380249`). The live-check step is configured `continue-on-error`, so its green step conclusion is not proof of NerkhAra integration.
+- The same workflow failed at `flutter analyze --no-fatal-infos`: two `pattern_assignment_not_local_variable` errors at `lib/ui/screens/calculator.dart:166`. Flutter widget tests and debug/release APK builds were skipped. No APK artifact was produced by this run. The job also emitted Node.js 20 deprecation and Node `punycode` / `url.parse()` deprecation warnings.
+- Updated this file only: added the verified NerkhAra API contract and safe Dart integration instructions; corrected implementation status and priorities; reconciled BUG-003/004/005 with source/CI evidence; added BUG-006 for the analyzer failure and BUG-007 for the unimplemented approved visual design.
+- Local Dart/Flutter commands, new provider tests, live Dart NerkhAra parsing, device tests, and APK builds in this documentation session: **not run**. No source implementation was attempted.
+- Remaining work: fix BUG-006; implement and test the NerkhAra provider against a real captured fixture; verify fallback and history behavior; address BUG-003/005 and BUG-007; rerun CI and verify a release artifact before claiming APK readiness.
