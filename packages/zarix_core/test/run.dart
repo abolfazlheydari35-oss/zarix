@@ -87,11 +87,29 @@ Future<void> main() async {
     eq(d('1.9999').truncate(3), d('1.999'));
     eq(d('1') / d('3') * d('3'), d('0.999999999999'));
   });
-  await test('parses Persian input, rejects junk', () {
+  await test('parses Persian input, decimal comma and slash safely', () {
     eq(Dec.tryParse('۵۰٬۰۰۰٬۰۰۰'), d('50000000'));
     eq(Dec.tryParse('۳٫۵'), d('3.5'));
+    eq(Dec.tryParse('3,5'), d('3.5'));
+    eq(Dec.tryParse('۳,۵'), d('3.5'));
+    eq(Dec.tryParse('3/5'), d('3.5'));
+    eq(Dec.tryParse('۳/۵'), d('3.5'));
     eq(Dec.tryParse('1,000'), d('1000'));
-    for (final bad in ['', '.', 'abc', '1.2.3', '12a']) {
+    eq(Dec.tryParse('1,234,567'), d('1234567'));
+    eq(Dec.tryParse('1,234.56'), d('1234.56'));
+    eq(Dec.tryParse('1 234'), d('1234'));
+    for (final bad in [
+      '',
+      '.',
+      'abc',
+      '1.2.3',
+      '12a',
+      '1,23,456',
+      '1,234,56',
+      '1,2.3',
+      '3/5/2',
+      '3/5.2',
+    ]) {
       eq(Dec.tryParse(bad), null);
     }
   });
