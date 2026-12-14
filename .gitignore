@@ -1,5 +1,3 @@
-.dart_tool/
-build/
-*.iml
-.flutter-plugins*
-pubspec.lock
+node_modules/
+dist/
+android/

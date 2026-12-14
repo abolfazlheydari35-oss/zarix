@@ -1,6 +1,0 @@
-name: zarix_core
-description: ZARIX market data and calculation engine (pure Dart, no dependencies).
-version: 1.0.0
-publish_to: none
-environment:
-  sdk: ^3.5.0
