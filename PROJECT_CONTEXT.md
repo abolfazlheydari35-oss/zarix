@@ -16,7 +16,7 @@
 ### Identity, language, and visual direction
 - Premium Dark Fintech aesthetic: deep charcoal/black surfaces, champagne-gold accents, warm-white text, restrained green/red market movement colors.
 - Clean cards, deliberate spacing, readable hierarchy, usable touch targets, responsive Android layouts, purposeful animation.
-- Avoid clutter, excessive gradients, gratuitous glass effects, and generic template styling.
+- **Glassmorphism direction (user-confirmed):** The key/primary UI areas should have a frosted-glass appearance. Apply restrained translucent charcoal surfaces, subtle blur, fine low-contrast borders, and selective champagne-gold edge highlights. Prioritize the main dashboard price cards and prominent panels; use the effect consistently but do not put every control on a glass slab. Maintain strong text contrast, clear hierarchy, and legible charts/data. Avoid excessive gradients, bright glowing outlines, heavy blur, clutter, and generic template styling.
 - Full RTL; Persian numerals and Jalali dates where appropriate; retain international market symbols such as USD, EUR, TRY, XAU, and 18K.
 - Vazirmatn is the preferred Persian typeface.
 
@@ -181,6 +181,13 @@ Rules:
 ## 7. AI change, error, and build log
 
 **Important:** Append a new entry here after every development session. Record failures as carefully as successes. Do not silently omit an error because it was later fixed.
+
+### 2026-12-14 — Glassmorphism visual direction recorded
+- Recorded the user's design preference that the primary/important areas of ZARIX should have a frosted-glass appearance.
+- Specified restrained translucent charcoal panels, subtle blur and borders, selective champagne-gold highlights, with legibility and clean hierarchy as priorities.
+- Documentation only: no Flutter UI/source code or runtime behavior changed.
+- No tests, builds, live API checks, or device checks were run.
+- Next: when visual implementation begins, inspect existing theme and screen widgets, then apply the glass treatment consistently to the primary cards/panels without reducing readability.
 
 ### 2026-12-14 — Initial durable project handoff documentation
 - Inspected the original ZARIX project brief supplied by the user.
