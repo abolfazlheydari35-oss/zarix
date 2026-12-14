@@ -301,3 +301,10 @@ Rules:
 - Security note: the user pasted the Base64-encoded keystore content into the chat. Although the keystore is password-protected, treat this signing identity as exposed and rotate it before a production/public release. The user explicitly chose to continue with the existing key for this setup.
 - BUG-002 remains active as implemented-but-unverified.
 - Next: inspect the workflow run triggered by these commits, fix any Gradle/secret errors, then test installing a later APK over the earlier APK without uninstalling.
+
+### 2026-12-14 05:46 (+03:30) — Mandatory timestamped AI notes before code changes
+- User requirement: Before making any code change, every AI/developer must first write a short, clearly dated and timed note in the relevant explanatory/project notes describing what it is about to change, why the change is needed, and any known related errors or risks.
+- The note must identify the author/agent (AI name or tool/session identity where known) and include the date and time with timezone. Use an unambiguous 24-hour timestamp; do not guess a time. If the exact time or timezone cannot be established, explicitly mark it unknown rather than inventing it.
+- After the change, the same session must append a result note recording what actually changed, files affected, tests/builds actually run, their outcomes, and remaining errors or unresolved items. Keep the pre-change note and post-change record; do not overwrite or erase either.
+- This is a documentation/workflow requirement. No application source code was changed in this session. No tests, analysis, or builds were run.
+- Next: update the relevant explanatory note with a timestamped pre-change entry before each future code-edit session, then append its factual outcome after the work.
