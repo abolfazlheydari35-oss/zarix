@@ -163,7 +163,11 @@ class _ConverterPanelState extends State<ConverterPanel> {
         Center(
           child: IconButton.filledTonal(
             tooltip: 'جابه‌جایی',
-            onPressed: () => setState(() => (from, to) = (to, from)),
+            onPressed: () => setState(() {
+              final previous = from;
+              from = to;
+              to = previous;
+            }),
             icon: const Icon(Icons.swap_vert),
           ),
         ),

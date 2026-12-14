@@ -35,7 +35,7 @@ jobs:
           mkdir -p samples
           curl -fsS -m 30 https://nerkhara.com/api/v1/latest.json -o samples/nerkhara_latest.json
           curl -fsSL -m 30 https://nerkhara.com/en/api/ -o samples/nerkhara_docs.html
-          head -c 4000 samples/nerkhara_latest.json
+          jq -c '{api,generated_utc,stale,items:[.items[]|select(.id as $i|["usd","eur","try","gold-18k","gold-24k","gold-mesghal","xau","coin-emami","coin-bahar-azadi","coin-half","coin-quarter","coin-gram"]|index($i))|del(.page,.history,.name)]}' samples/nerkhara_latest.json
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: api-samples, path: samples, if-no-files-found: ignore }
