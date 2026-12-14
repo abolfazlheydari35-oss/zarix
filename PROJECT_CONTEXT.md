@@ -20,13 +20,70 @@
 - Full RTL; Persian numerals and Jalali dates where appropriate; retain international market symbols such as USD, EUR, TRY, XAU, and 18K.
 - Vazirmatn is the preferred Persian typeface.
 
-### Themes, motion, and coin visuals — current approved requirements
-- Use exactly **five selectable color palettes**: **Dark Gold** (default; charcoal and champagne gold), **Light Gold** (ivory/cream, white and gold), **Midnight** (deep navy and soft gold), **Emerald** (deep emerald and warm gold), and **Platinum** (graphite and silver/platinum).
-- All five palettes use one identical design system. Theme selection changes colors only; it must not change page layouts, component designs, typography, spacing, shapes, glass treatment, or animation behavior.
-- Keep the same restrained frosted-glass treatment across all five palettes. Apply it mainly to important price cards and prominent panels, not indiscriminately to every control. Adjust glass tint, borders, surfaces, text, accents, chart colors, navigation, and positive/negative market indicators to each palette while preserving contrast.
-- Use professional, smooth, purposeful, lightweight animations for navigation, card/chart updates, theme transitions, and calculator feedback. Motion must not delay tasks, obscure financial values, or reduce performance; respect reduced-motion preferences where practical.
-- Give each supported coin type its own distinct visual based on a verified reference for that coin. Do not use one generic coin image for all types or imply an invented illustration is an authentic coin. Pair each image with the correct instrument name and verified price/source/update metadata. Confirm asset licensing/source before use.
+### Themes, visual identity, and motion — current approved requirements
 
+- Use exactly **five selectable color palettes**: **Dark Gold** (default; charcoal and champagne gold), **Light Gold** (ivory/cream, white and gold), **Midnight** (deep navy and soft gold), **Emerald** (deep emerald and warm gold), and **Platinum** (graphite and silver/platinum).
+- All five palettes share one identical design system. Theme selection changes colors only; it must not change page layouts, component designs, typography, spacing, shapes, image treatment, or animation behavior.
+- **The approved visual direction is Luxury Minimalism + restrained Glassmorphism.** The current installed UI screenshot was explicitly rejected by the user: it feels cluttered, visually generic, poorly arranged, and not like the agreed premium glass design. Do not treat the current screenshot as an accepted design reference.
+- The app must feel calm, elegant, premium, spacious, and immediately understandable. Prioritize a clear visual hierarchy, generous negative space, aligned elements, consistent spacing, restrained typography, and a small number of meaningful focal points. Never cram unrelated cards, shortcuts, labels, icons, and prices together.
+- Each screen must have one clear primary focus. Secondary information should be quieter and smaller. Group related actions together, use consistent alignment and card dimensions, and avoid duplicated information or decorative controls that do not help the user.
+- Glass treatment must be visibly convincing but restrained: translucent layered surfaces, subtle background blur, fine low-contrast borders, carefully controlled reflections, and soft palette-aware light. Use glass primarily on the main price panel and a few important panels. Do not turn every row, button, field, or card into a blurred glass surface. Avoid thick outlines, harsh glow, excessive gradients, heavy shadows, and noisy textures.
+- **Home screen composition:** a quiet brand/header area; discreet last-update/source status; one dominant featured price panel (default focus: 18K gold); a compact, consistently aligned secondary area for the most important currency/coin quotes; and a small, clearly grouped set of shortcuts. Do not show every instrument as a large repeated card on Home. Detailed instrument lists belong on their dedicated screens. Keep the home screen short, balanced, and scannable.
+- **Currency visuals:** every displayed currency must have its correct national/supranational flag, rendered as a small, elegant, consistently positioned visual marker on the currency item/card. Use clean, high-quality assets with consistent dimensions and no oversized flags. USD uses the United States flag, EUR the European Union flag, TRY the Turkish flag, and IRR/IRT the Iranian flag. Do not substitute generic emoji if they render inconsistently across Android devices.
+- **Coin visuals:** each supported coin type must have its own accurate, attractive gold-coin image based on a verified reference. The image should make the instrument instantly recognizable, with consistent framing, lighting, scale, and visual quality across the set. Do not reuse one generic coin image for all coin types, and do not invent a design that could be mistaken for an authentic coin. Keep the coin name and verified price clearly readable beside/below the image. Confirm asset source/licensing before inclusion.
+- **Gold visuals:** gold instruments must use a distinct, elegant gold-related symbol or image (for example a refined gold ingot / gold emblem), not a currency flag or an unrelated generic icon. Keep this visual family consistent with the coin and currency assets.
+- All flags, coin images, and gold symbols must be visually coherent: similar level of realism, lighting, crop, scale, and finish. They should enhance recognition, not add clutter. Use optimized local assets where possible; avoid loading large remote images during scrolling.
+- Navigation must be easy to scan, consistently spaced, and visually quiet. Keep the existing product sections and their functionality; do not remove or hide core destinations merely to make the screen look simpler. Use clear labels and a coherent icon family, with no crowded or ambiguous arrangement.
+- Typography must use the bundled Vazirmatn family where appropriate, with carefully differentiated title, price, metadata, and helper-text sizes. Prices must remain the most legible data on market cards. Maintain Persian RTL layout, Persian numerals/Jalali dates where appropriate, and international symbols such as USD, EUR, TRY, XAU, and 18K.
+- Keep market movement colors subtle and accessible. Do not let green/red badges dominate the page. Display source, quote time, and freshness clearly but unobtrusively.
+- Use professional, smooth, purposeful, lightweight animations only where they improve feedback or orientation. Avoid continuous decorative motion, bouncing, excessive transitions, and animations that delay interaction or obscure prices. Respect reduced-motion preferences where practical.
+- Coin/currency/gold imagery and UI decoration must not imply unsupported financial claims or fabricate price data.
+
+### Next-version implementation brief — UI/UX redesign, visual assets, and performance
+
+This is the authoritative scope for the next release. It supersedes any older visual suggestions that conflict with the user's latest feedback. It is a design/implementation requirement, not evidence that the work is already complete.
+
+#### A. Design goal
+Deliver a premium, minimal, spacious Persian financial app. The next version must look deliberately art-directed rather than like default Flutter widgets assembled into a dashboard. The result should be attractive at first glance but calm during everyday use. Beauty must come from proportion, typography, spacing, hierarchy, material quality, and carefully selected imagery—not from adding more cards or effects.
+
+#### B. Screen layout and information architecture
+1. **Home:** Keep the brand/header compact. Show update time and source in a quiet metadata line. Use one dominant featured gold price panel. Under it, show only a few important secondary quotes in a tidy grid or compact rows. Group no more than a few quick actions in one visually distinct area. Do not repeat the same quote in multiple places. Keep enough breathing room around every group.
+2. **Gold and coins:** Separate gold instruments from coin instruments with clear section titles and generous spacing. Gold rows/cards use the approved gold symbol/image. Every supported coin uses its own verified coin image. Keep name, price, unit, movement, and update information in a stable predictable order. Use compact rows for secondary instruments rather than making every item a giant card.
+3. **Currencies:** Use a clean, consistent currency list. Each currency item has its correct small flag in the same corner/position, currency name/code, price, and restrained movement metadata. Keep conversion actions discoverable without repeating a large shortcut beside every currency.
+4. **Calculator:** Present one task at a time with a clear mode selector and a calm form hierarchy. Inputs must be easy to tap and read. Keep units beside their fields, group related fields, and show the final result as the primary output. Put detailed calculation breakdowns in a secondary section that can be expanded when needed. Do not stack many blurred panels or place every mode and field on one crowded screen.
+5. **Charts:** Give the chart enough uncluttered space to be readable. Keep instrument selection, time range, and key values in a clear order. Use only real supported history. Avoid decorative chart effects that compete with the data.
+6. **Settings:** Group settings by purpose (appearance, display/number format, refresh/data, and about/help). Keep theme selection understandable and show the five approved palettes without changing the layout between themes.
+7. **Navigation:** Preserve the six product destinations (Home, Gold & Coins, Currencies, Calculator, Charts, Settings). Arrange them consistently with readable labels and touch targets. Do not cram labels/icons together or make the selected state oversized enough to distort the bar.
+
+#### C. Visual asset requirements
+- Currency flags: one correct, optimized asset per currency; consistent small size, shape, placement, and rendering. Include Iran for both IRR and IRT. The Euro uses the EU flag.
+- Coins: one distinct, verified-reference image for every supported coin type (Emami, Bahar Azadi, half, quarter, and gram coin). Each must be visually distinguishable and must not falsely present an invented illustration as a genuine coin.
+- Gold: a refined gold-specific symbol/image for gold gram, mesghal, and XAU-related presentation, chosen so users do not confuse gold with a coin or currency.
+- Use bundled/local assets where practical, preserve crisp rendering on high-density screens, document asset provenance/licensing, and provide sensible fallbacks if an asset is missing. Do not let an image failure hide the instrument name or price.
+
+#### D. Performance and responsiveness — mandatory
+- The user reported that the installed app feels slow. Treat this as a real user-observed performance defect, but do **not** assume animation is the cause without measurement.
+- Profile the app on a real Android device in profile/release mode and identify the actual bottleneck before optimizing. Inspect startup time, screen navigation, scrolling, rebuild frequency, image decoding/loading, memory use, network refresh behavior, and frame rendering.
+- Specifically inspect the cost of BackdropFilter/blur, large shadows, repeated opacity/clipping layers, unnecessary animations, nested scrollables, oversized images, and rebuilding large widget trees. The current UI's blur usage must be measured, not blindly increased.
+- Avoid expensive blur on long scrolling lists. Prefer a small number of carefully chosen glass panels; use precomposed/translucent surfaces where live blur is not worth its cost. Cache and size images appropriately.
+- Keep expensive parsing/calculation and image preparation off the UI thread when warranted. Avoid blocking the main isolate with synchronous work. Debounce input-driven work where appropriate and prevent unnecessary repeated network requests.
+- Use lazy list/grid construction for long market lists, stable widget keys where needed, and narrowly scoped state updates so a small quote change does not rebuild the whole screen.
+- Keep animations short and purposeful, and avoid animating large blurred surfaces unnecessarily. Interactions must remain responsive while prices refresh.
+- Acceptance target: smooth, stable scrolling and navigation on a typical supported Android device, with no obvious stutter, frozen frames, or delayed taps. Use Flutter DevTools/performance traces and record measured findings; do not claim a performance fix based only on visual code inspection.
+- Test both the default Dark Gold palette and at least one contrasting palette, and check small and large Android screen sizes. Verify text contrast, touch targets, RTL alignment, image loading, and scrolling after the redesign.
+
+#### E. Five themes — unchanged behavior
+- Keep exactly Dark Gold (default), Light Gold, Midnight, Emerald, and Platinum.
+- All five themes use the exact same screen layouts, component structure, typography, spacing, image placement, glass treatment, and motion behavior. Only palette colors change.
+- Check every theme for contrast and legibility. Do not create a separate visual style for any theme.
+
+#### F. Scope protection and delivery rules
+- This release is primarily a UI/UX and performance redesign. Preserve the existing Flutter/Dart architecture, market-data logic, API integrations, calculations, history behavior, user preferences, and working features unless a verified defect requires a focused correction.
+- Do not replace real data with sample values in the production app. Mock data may be used only in clearly identified design previews/tests.
+- Do not introduce a new framework, paid service, mandatory backend, or large dependency for visual effects without explaining the reason and obtaining approval.
+- Build and run the actual Android app after each meaningful UI milestone. Capture real device screenshots for Home, Gold & Coins, Currencies, Calculator, Charts, and Settings in Dark Gold, then inspect at least one alternate theme.
+- A UI task is not complete because code compiles. It is complete only after the actual screen has been visually reviewed and the user-facing layout meets the requirements above.
+- Before implementation, inspect the current widgets/theme/assets and write a short pre-change note. After implementation, record exact changed files, profiling evidence, tests, build results, device/screenshot checks, and remaining defects in the project log.
 
 ### Main application sections
 1. Home
@@ -240,15 +297,14 @@ General market-data rules:
 
 ## 6. Current priority order
 
-1. Fix the current `flutter analyze` failure (BUG-006), reproduced again in CI run #28, and rerun CI; do not attempt to claim an APK until analysis, tests, and both builds complete.
-2. Implement `NerkhAraProvider` from the verified bulk response contract in Section 2; add a real captured fixture and complete mapping/validation tests for the 12 target IDs.
-3. Verify NerkhAra-to-Iran-Market fallback, per-quote provenance, stale handling, disagreement flags, and current live coverage.
-4. Fix and test history cache invalidation/refresh and historical unit validation (BUG-003 and BUG-005).
-5. Audit every calculator mode and compare behavior to the original brief.
-6. Implement the approved five color palettes and restrained frosted-glass treatment; verify on Android screen sizes.
-7. Run full tests, static analysis, live checks, and device/screen-size checks; fix all material defects.
-8. Review privacy, repository visibility, permissions, and secret exposure.
-9. Produce and verify a release APK; document installation and known limitations.
+1. Next-release UI/UX redesign using the authoritative minimal Luxury Glass specification in Section 2. Start with Home, obtain real device screenshots, and get visual approval before applying the same design system to the other screens.
+2. Diagnose and fix the reported slowness using profile/release-mode performance traces on a real Android device. Measure blur, rebuilds, image loading, scrolling, navigation, startup, and network behavior; do not guess the cause.
+3. Add the correct currency flags, distinct verified coin images, and a gold-specific symbol/image with provenance/licensing notes and optimized local assets.
+4. Complete device verification for chart pull-to-refresh (BUG-003) and install-over-update with the stable signing identity (BUG-002).
+5. Audit all six calculator modes and all six screens against the original brief; verify RTL, accessibility, responsive layouts, and all five palettes.
+6. Re-run core tests, Flutter tests/analyze, live provider checks, and debug/release APK builds after code changes. Record exact outcomes.
+7. Review privacy, repository visibility, permissions, and secret exposure before public/production distribution.
+8. Produce and verify the next release APK; inspect actual installed screens and report any remaining limitations.
 
 ## 7. AI change, error, and build log
 
@@ -282,30 +338,40 @@ General market-data rules:
 
 ## 8. Active bug list — unresolved issues only
 
-> **This section is deliberately separate from product requirements, architecture notes, and the general development log.** It is the live list of bugs that still need work. Remove an item from this active list as soon as its fix is implemented and verified. Keep a brief dated record of the fix and its verification in Section 7 so the history is preserved without leaving resolved bugs in the active list.
+> This section contains only issues that still need work or real-device verification. Resolved-and-verified bugs are removed from this active list; their historical resolution remains in Section 7. This section is intentionally separate from product requirements and the chronological log.
 
-### BUG-002 — Update-install over a previous APK
-- **Status:** Implemented — partly verified. CI runs 49213774483 and 49214558378 built debug and release APKs with the signing secrets. Certificate inspection and install-over-update on a device are **not run**.
+### BUG-002 — Verify update-install using stable signing identity
+- **Status:** Signing configuration and CI builds are implemented; install-over-update on the user's device is not yet verified.
 - **Affected area:** `tool/setup_android.sh`, `.github/workflows/build-apk.yml`.
-- **Acceptance checks:** Install the APK from one run, then the APK from a later run without uninstalling; settings must survive.
+- **Acceptance checks:** Install an APK from one run, then install a later APK over it without uninstalling; confirm app data/settings remain intact and Android accepts the signature.
 
-### BUG-003 — Chart history refresh
-- **Status:** Implemented — data layer verified by core tests (expiry, forced reload, failure keeps old data). The chart screen's pull-to-refresh is **not** covered by a widget test or device check.
-- **Acceptance checks:** On a device, pull to refresh the chart and confirm it reloads without restarting the app.
+### BUG-003 — Verify chart pull-to-refresh on device
+- **Status:** History cache expiry, forced reload, and failure-retains-old-data behavior passed core tests. The chart screen's pull-to-refresh interaction still lacks a real-device verification.
+- **Affected area:** `packages/zarix_core/lib/src/history.dart`, `lib/ui/screens/charts.dart`.
+- **Acceptance checks:** Pull to refresh on the chart screen; confirm a history reload occurs, loading feedback is clear, the UI stays responsive, and the screen does not require an app restart.
 
-### BUG-007 — Five palettes and frosted glass
-- **Status:** Implemented — CI analyze, widget tests (palette apply/persist) and APK builds passed. Appearance, contrast and scrolling performance on a device are **not verified** (the calculator can stack up to nine blurred panels).
-- **Affected area:** `lib/app/theme.dart`, `lib/ui/widgets/widgets.dart`, settings screen.
+### BUG-007 — Current UI does not meet approved visual design
+- **Status:** Open; user opened the installed APK and explicitly reported that the UI is unattractive, cluttered, and poorly arranged. The supplied Home screenshot confirms that the current visual hierarchy/layout does not meet the latest requirements. CI success does not resolve this.
+- **Affected area:** `lib/app/theme.dart`, `lib/ui/shell.dart`, `lib/ui/screens/*.dart`, `lib/ui/widgets/widgets.dart`, visual assets.
+- **Acceptance checks:** Rebuild Home as a calm, spacious, premium screen with one dominant price panel, limited secondary quotes, grouped shortcuts, clear RTL hierarchy, restrained glass, and no crowded/repeated cards. Obtain actual device screenshots and review all six screens before closing.
 
-### GAP-001 — Coin visuals
-- **Status:** Open. No coin images yet; the specification needs verified references and lawful assets.
+### BUG-008 — App feels slow / interaction performance
+- **Status:** Open; user-reported after installing and opening the current APK. Root cause is unknown and must be measured; do not assume blur or animation is the only cause.
+- **Affected area:** App startup, navigation, screen/widget rebuilds, scrolling lists, image assets, BackdropFilter/blur, animations, market refresh, and main-isolate work.
+- **Acceptance checks:** Capture profile/release-mode traces on a real Android device; identify and document bottlenecks; implement focused optimizations; verify smooth startup/navigation/scrolling, responsive taps during refresh, and no obvious jank after the visual redesign.
+
+### GAP-001 — Verified currency, coin, and gold visual assets
+- **Status:** Open. The current app does not yet provide the complete approved set of polished instrument visuals.
+- **Affected area:** Market cards/rows and local visual assets.
+- **Required assets:** Correct small flags for USD, EUR, TRY, and IRR/IRT; distinct verified-reference images for Emami, Bahar Azadi, half, quarter, and gram coins; a separate refined gold-specific symbol/image.
+- **Acceptance checks:** Every asset is correct, visually consistent, optimized for Android, has documented provenance/licensing, and has a graceful fallback. No generic repeated coin image or inconsistent emoji rendering.
 
 ### Bug-list maintenance policy
-- Keep this section limited to **currently unresolved** bugs. Do not leave fixed/verified bugs here.
-- As soon as a new bug, failed check, or material regression is discovered, add it here promptly with an ID, affected area, observed evidence, status, and acceptance checks. Clearly distinguish reproduced facts from reports or hypotheses.
-- When a bug is fixed and the fix is verified, remove it from this active list in the same documentation update and append a dated resolution entry to Section 7, including files changed, tests/commands and exact results. If a fix is implemented but not verified, do not remove it; mark it as fixed-but-unverified until verification succeeds.
-- Never erase the historical record of a discovered or resolved issue from Section 7. The active bug list and historical log serve different purposes.
-- Do not silently rewrite an issue's meaning or mark it resolved merely because code was edited; require a passing regression check or a clearly documented reason verification is impossible.
+- Keep this section limited to currently unresolved or not-yet-verified issues.
+- Add newly discovered bugs/regressions promptly with an ID, affected area, observed evidence, status, and concrete acceptance checks. Distinguish user reports from independently reproduced facts.
+- When a bug is fixed and verified, remove it from this active list and append a dated resolution record to Section 7 with changed files and exact test/build/device results. If implemented but not verified, keep it listed.
+- Never mark an issue resolved merely because code was edited or CI compiled; require the appropriate regression, visual, or device verification.
+- Do not erase historical resolution records. Clean active lists and historical audit records have different purposes.
 
 ### 2026-12-14 — Dedicated active bug tracker and issue lifecycle rules added
 - Added a standalone `## 8. Active bug list — unresolved issues only` section to `PROJECT_CONTEXT.md`, separate from product requirements, architecture, and the general development log.
@@ -406,3 +472,15 @@ General market-data rules:
 - State: version 1.0.0 verified in CI run 49218281621 (artifact `zarix-apk`, ID 16718999820). No GitHub Release exists yet; waiting for the user to publish `v1.0.0` in the web page so the workflow attaches the APK.
 - Do not add `[skip ci]` to the head commit before that release: the tag build would be skipped.
 - Open: BUG-002, BUG-003, BUG-007, GAP-001, calculator audit, physical-phone test.
+
+
+### 2026-12-14 (time not recorded) — Next-release design and performance requirements
+- **Pre-change note:** About to revise the authoritative next-release specification in this file only. Reason: the user rejected the installed Home UI as cluttered, unattractive, and poorly arranged; additionally requested currency flags, gold-coin imagery, a gold-specific visual, and investigation/fixing of app slowness. Known risks: do not infer that blur/animation is the cause of lag; do not use unverified coin artwork; do not change financial logic or market-data behavior as part of a visual redesign.
+- **Requirements added:** A complete minimal Luxury Glass visual direction; detailed composition for Home, Gold & Coins, Currencies, Calculator, Charts, Settings, and navigation; correct currency flag placement; distinct verified-reference images for each supported coin; a separate gold symbol/image; consistency and asset provenance rules; measured performance diagnosis and optimization; real-device screenshot and profile acceptance criteria; preservation of all five palettes and existing app functionality.
+- **Current UI assessment:** The user supplied a screenshot from the installed APK and explicitly rejected its appearance. This is now recorded as an open UI defect (BUG-007), not as an accepted implementation of the design.
+- **Performance report:** The user reports that the app feels slow. Root cause has not been measured; added BUG-008 and a mandatory profiling workflow rather than assuming animations or blur are responsible.
+- **Active list cleanup:** BUG-001, BUG-004, BUG-005, and BUG-006 remain out of the active list because the previous development log records their fixes as verified. BUG-002 and BUG-003 remain active only for their outstanding device-level checks. BUG-007, BUG-008, and GAP-001 are active.
+- **CI status checked:** GitHub Actions run #37 (ID `49220470069`) on the main branch completed with conclusion `success`. This is a workflow result only; it does not certify visual quality or real-device performance.
+- **Files changed:** `PROJECT_CONTEXT.md` only. No application source code, assets, workflow, or runtime behavior changed.
+- **Tests/builds/device profiling:** Not run in this documentation-only update.
+- **Next:** Implement the Home screen redesign first, capture and inspect a real device screenshot, then proceed screen by screen. Profile the installed app in profile/release mode and record measured performance before/after optimization.
