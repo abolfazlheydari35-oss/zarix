@@ -261,3 +261,13 @@ Rules:
 - When a bug is fixed and the fix is verified, remove it from this active list in the same documentation update and append a dated resolution entry to Section 7, including files changed, tests/commands and exact results. If a fix is implemented but not verified, do not remove it; mark it as fixed-but-unverified until verification succeeds.
 - Never erase the historical record of a discovered or resolved issue from Section 7. The active bug list and historical log serve different purposes.
 - Do not silently rewrite an issue's meaning or mark it resolved merely because code was edited; require a passing regression check or a clearly documented reason verification is impossible.
+
+### 2026-12-14 — Dedicated active bug tracker and issue lifecycle rules added
+- Added a standalone `## 8. Active bug list — unresolved issues only` section to `PROJECT_CONTEXT.md`, separate from product requirements, architecture, and the general development log.
+- Added five issues from the user's supplied Claude review: decimal comma/slash parsing; stable APK signing for updates; history cache/refresh; missing verified second provider; historical price-unit validation.
+- Each item is explicitly labeled as reported and not independently reproduced/verified in this documentation session where applicable. Added affected areas, investigation notes, and acceptance checks.
+- Added mandatory lifecycle rules: newly discovered bugs must be added promptly; fixed-and-verified bugs must be removed from the active list while their resolution remains in the historical log; implemented-but-unverified issues stay listed.
+- Updated `AGENTS.md` so future AI coding sessions follow the same bug-list maintenance rules.
+- Files changed: `PROJECT_CONTEXT.md`, `AGENTS.md`. No application source code changed.
+- Tests, `flutter analyze`, widget tests, live API checks, device checks, and APK builds: **not run**. This was a documentation-only update.
+- Next: inspect and reproduce BUG-001 first, add parser regression tests, then address chart refresh and history-unit validation.
