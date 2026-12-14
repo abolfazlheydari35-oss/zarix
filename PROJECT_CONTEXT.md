@@ -406,3 +406,9 @@ General market-data rules:
 - No Dart/Flutter commands, new tests, live Dart NerkhAra parsing, Android device checks, APK builds, or APK signature checks were run in this documentation session. The CI outcomes above are from the actual GitHub Actions log.
 - Security reminder: the keystore Base64 was previously exposed in chat; treat it as compromised for public release and rotate only with explicit approval because changing it can break update installation. Repository visibility was not changed.
 - Next: Claude should fix BUG-006 first, then execute the complete phased checklist in `CLAUDE_HANDOFF.md`, updating the bug list and log as it verifies each item.
+
+### 2026-12-14 08:05 (+03:30) — Claude (Claude Code session 01AyXgZM4FfZXEmPVEqjbqrQ): pre-change note
+- Read `AGENTS.md`, `CLAUDE_HANDOFF.md` and all of this file; checked CI run 49212993079 (failed only at BUG-006; core tests and live check passed).
+- About to change: (1) BUG-006 converter swap; (2) NerkhAra provider and tests from the real sample in that run's log; (3) BUG-003 history refresh and BUG-005 history unit validation; (4) BUG-007 five palettes and frosted glass; (5) progress file `PROGRESS.md`.
+- Known risks: Flutter is not available in the editing environment (GitHub Actions is the only analyzer/widget-test/APK check). NerkhAra `updated_utc` values have no time-zone suffix and must be read as UTC.
+- A web (TypeScript) prototype I had started before reading these notes is parked on branch `web-prototype`; it is **not** part of main and does not supersede the Flutter decision.
