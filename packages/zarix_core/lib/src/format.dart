@@ -17,15 +17,19 @@ const _months = [
 ];
 
 String faDigits(String s) => s.replaceAllMapped(
-    RegExp(r'\d'), (m) => String.fromCharCode(0x06F0 + int.parse(m[0]!)));
+  RegExp(r'\d'),
+  (m) => String.fromCharCode(0x06F0 + int.parse(m[0]!)),
+);
 
 /// Persian digits with thousands separators. [floor] truncates instead of
 /// rounding.
 String faNumber(Dec value, {int decimals = 0, bool floor = false}) {
   final v = floor ? value.truncate(decimals) : value.round(decimals);
   final parts = v.abs().toString().split('.');
-  final grouped =
-      parts[0].replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '٬');
+  final grouped = parts[0].replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => '٬',
+  );
   final frac = parts.length > 1 ? '٫${parts[1]}' : '';
   // LRM keeps the minus sign on the left inside RTL text.
   return '${v.isNegative ? '‎−' : ''}${faDigits(grouped)}${faDigits(frac)}';
@@ -43,7 +47,8 @@ String jalaliDate(DateTime utc, {bool year = true}) {
   final d = utc.toUtc().add(_tehran);
   final j = toJalali(d.year, d.month, d.day);
   return faDigits(
-      '${j.day} ${_months[j.month - 1]}${year ? ' ${j.year}' : ''}');
+    '${j.day} ${_months[j.month - 1]}${year ? ' ${j.year}' : ''}',
+  );
 }
 
 String jalaliDateTime(DateTime utc) {

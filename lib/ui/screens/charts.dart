@@ -17,9 +17,9 @@ class _ChartsScreenState extends State<ChartsScreen> {
   Future<List<HistoryPoint>>? data;
   int? selected;
 
-  void _load() {
+  void _load({bool force = false}) {
     selected = null;
-    data = AppScope.of(context).history.load(instrument);
+    data = AppScope.of(context).history.load(instrument, force: force);
   }
 
   @override
@@ -33,6 +33,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
     final unit = inUsd ? 'دلار' : app.moneyUnit;
 
     return Page(
+      onRefresh: () => setState(() => _load(force: true)),
       children: [
         Choices(
           values: Instrument.values,
@@ -76,7 +77,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
                           : 'داده‌ی تاریخی کافی وجود ندارد.',
                     ),
                     TextButton(
-                      onPressed: () => setState(_load),
+                      onPressed: () => setState(() => _load(force: true)),
                       child: const Text('تلاش دوباره'),
                     ),
                   ],
@@ -103,6 +104,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
                     ),
                   ),
                   Muted('قیمت پایانی · ${jalaliDate(point.time)}'),
+                  if (app.history.isOutdated(instrument))
+                    const Muted(
+                      'به‌روزرسانی تاریخچه ممکن نشد؛ داده‌ی قبلی نمایش داده می‌شود.',
+                    ),
                   const SizedBox(height: 14),
                   Muted('بیشترین: ${price(values.last)}'),
                   LayoutBuilder(
@@ -148,7 +153,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
           'داده‌ها پایانیِ روزانه‌ی Iran Market هستند و قیمت لحظه‌ای نیستند. '
           'در نمای هفتگی و ماهانه آخرین قیمت هر دوره نمایش داده می‌شود.',
         ),
-        const Attribution(),
+        const Attribution(history: true),
       ],
     );
   }

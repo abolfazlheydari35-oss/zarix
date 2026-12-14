@@ -88,7 +88,7 @@ class QuoteMeta extends StatelessWidget {
     };
     final text = q == null
         ? f.fa
-        : '${f.fa} · ${jalaliDateTime(q.marketTime)} · ${sourceName(q.sourceId)}'
+        : '${f.fa} · ${jalaliDateTime(q.marketTime)}'
               '${q.needsReview ? ' · نیازمند بررسی' : ''}';
     return Row(
       children: [
@@ -99,8 +99,6 @@ class QuoteMeta extends StatelessWidget {
     );
   }
 }
-
-String sourceName(String id) => id == 'nerkhara' ? 'NerkhAra' : 'Iran Market';
 
 /// Price card for one instrument.
 class PriceTile extends StatelessWidget {
@@ -196,13 +194,18 @@ Future<void> openLink(String url) async {
 }
 
 class Attribution extends StatelessWidget {
-  const Attribution({super.key});
+  const Attribution({super.key, this.history = false});
+
+  /// Chart history always comes from Iran Market.
+  final bool history;
 
   @override
   Widget build(BuildContext context) {
-    final used = AppScope.of(context).market.quotes.values
-        .map((q) => q.sourceId)
-        .toSet();
+    final used = history
+        ? {'iranmarket'}
+        : AppScope.of(context).market.quotes.values
+              .map((q) => q.sourceId)
+              .toSet();
     Widget link(String label, String url) => TextButton(
       onPressed: () => openLink(url),
       child: Text(label, style: const TextStyle(fontSize: 11)),
@@ -224,12 +227,16 @@ class Attribution extends StatelessWidget {
 
 /// Scrollable page body with pull to refresh.
 class Page extends StatelessWidget {
-  const Page({super.key, required this.children});
+  const Page({super.key, required this.children, this.onRefresh});
+
+  /// Extra work for pull to refresh, besides reloading quotes.
+  final VoidCallback? onRefresh;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) => RefreshIndicator(
     onRefresh: () async {
+      onRefresh?.call();
       await AppScope.of(context).refresh();
     },
     child: Center(

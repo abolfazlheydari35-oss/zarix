@@ -34,7 +34,9 @@ Future<AppState> start(WidgetTester tester) async {
     store: store,
     refresher: MarketRefreshService(
       MarketDataRepository(
-        primary: NerkhAraProvider(),
+        primary: NerkhAraProvider(
+          fetcher: (_) async => throw Exception('offline'),
+        ),
         secondary: FakeProvider(),
         cache: PriceCache(store),
       ),

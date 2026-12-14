@@ -14,11 +14,11 @@ enum Money {
   final int decimals;
 
   Instrument? get instrument => switch (this) {
-        Money.usd => Instrument.usd,
-        Money.eur => Instrument.eur,
-        Money.tryLira => Instrument.tryLira,
-        _ => null,
-      };
+    Money.usd => Instrument.usd,
+    Money.eur => Instrument.eur,
+    Money.tryLira => Instrument.tryLira,
+    _ => null,
+  };
 }
 
 enum WeightUnit {
@@ -53,7 +53,12 @@ class Calc<T> {
 
 class JewelryBreakdown {
   const JewelryBreakdown(
-      this.raw, this.making, this.profit, this.tax, this.total);
+    this.raw,
+    this.making,
+    this.profit,
+    this.tax,
+    this.total,
+  );
   final Dec raw, making, profit, tax, total;
 }
 
@@ -77,10 +82,10 @@ class CalculationEngine {
   }
 
   Dec _tomanPer(Money m, Set<Quote> used) => switch (m) {
-        Money.toman => Dec.fromInt(1),
-        Money.rial => Dec.parse('0.1'),
-        _ => _need(m.instrument!, used).price,
-      };
+    Money.toman => Dec.fromInt(1),
+    Money.rial => Dec.parse('0.1'),
+    _ => _need(m.instrument!, used).price,
+  };
 
   Dec _convert(Dec amount, Money from, Money to, Set<Quote> used) {
     if (from == to) return amount;
@@ -152,7 +157,8 @@ class CalculationEngine {
     final base = taxOnWholeAmount ? raw + making + profit : making + profit;
     final tax = base.mulDiv(taxPct, hundred);
     return Calc(
-        JewelryBreakdown(raw, making, profit, tax, raw + making + profit + tax),
-        used.toList());
+      JewelryBreakdown(raw, making, profit, tax, raw + making + profit + tax),
+      used.toList(),
+    );
   }
 }

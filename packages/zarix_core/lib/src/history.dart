@@ -22,26 +22,74 @@ enum ChartRange {
 
 /// Daily closes published by Iran Market. There is no intraday history.
 class HistoryRepository {
-  HistoryRepository({this.fetcher = httpsFetch});
+  HistoryRepository({this.fetcher = httpsFetch, DateTime Function()? clock})
+    : clock = clock ?? DateTime.now;
   final Fetcher fetcher;
-  final Map<Instrument, List<HistoryPoint>> _memory = {};
+  final DateTime Function() clock;
 
-  Future<List<HistoryPoint>> load(Instrument i) async =>
-      _memory[i] ??= parse(await fetcher(Uri.parse(
-          '${IranMarketProvider.base}/history/${i.iranMarketSymbol}.json')));
+  /// The source publishes once a day; six hours keeps it reasonably fresh.
+  static const ttl = Duration(hours: 6);
 
-  static List<HistoryPoint> parse(String body) {
+  final Map<Instrument, ({List<HistoryPoint> points, DateTime at})> _memory =
+      {};
+  final Set<Instrument> _outdated = {};
+
+  /// True when the last load could not reload and returned older data.
+  bool isOutdated(Instrument i) => _outdated.contains(i);
+
+  Future<List<HistoryPoint>> load(Instrument i, {bool force = false}) async {
+    final held = _memory[i];
+    if (!force && held != null && clock().difference(held.at) < ttl)
+      return held.points;
+    try {
+      final points = parse(
+        await fetcher(
+          Uri.parse(
+            '${IranMarketProvider.base}/history/${i.iranMarketSymbol}.json',
+          ),
+        ),
+        i,
+      );
+      _memory[i] = (points: points, at: clock());
+      _outdated.remove(i);
+      return points;
+    } catch (_) {
+      if (held == null) rethrow;
+      _outdated.add(i);
+      return held.points;
+    }
+  }
+
+  /// The unit comes from the file's own metadata and is never guessed.
+  static List<HistoryPoint> parse(String body, Instrument instrument) {
     final root = jsonDecode(body);
     final data = root is Map ? root['data'] : null;
-    if (data is! List)
+    final meta = root is Map ? root['meta'] : null;
+    if (data is! List || meta is! Map) {
       throw const FormatException('Unexpected history structure');
+    }
+    if (meta['symbol'] != instrument.iranMarketSymbol) {
+      throw const FormatException('History belongs to another symbol');
+    }
+    final currency = meta['currency'];
+    final Dec divisor;
+    if (instrument.pricedInUsd && currency == 'USD') {
+      divisor = Dec.fromInt(1);
+    } else if (!instrument.pricedInUsd && currency == 'IRT') {
+      divisor = Dec.fromInt(1);
+    } else if (!instrument.pricedInUsd && currency == 'IRR') {
+      divisor = Dec.fromInt(10);
+    } else {
+      throw const FormatException('Unknown history unit');
+    }
     final out = <HistoryPoint>[];
     for (final e in data) {
       if (e is! Map || e['close'] is! num) continue;
       final t = DateTime.tryParse('${e['t']}');
       final c = Dec.tryParse('${e['close']}');
-      if (t != null && c != null && c > Dec.zero)
-        out.add(HistoryPoint(t.toUtc(), c));
+      if (t != null && c != null && c > Dec.zero) {
+        out.add(HistoryPoint(t.toUtc(), c / divisor));
+      }
     }
     out.sort((a, b) => a.time.compareTo(b.time));
     return out;
@@ -49,7 +97,9 @@ class HistoryRepository {
 
   /// Keeps the last real close of each period. Nothing is interpolated.
   static List<HistoryPoint> resample(
-      List<HistoryPoint> points, ChartRange range) {
+    List<HistoryPoint> points,
+    ChartRange range,
+  ) {
     final buckets = <String, HistoryPoint>{};
     for (final p in points) {
       final local = p.time.add(const Duration(hours: 3, minutes: 30));
@@ -82,7 +132,8 @@ class HistoryRepository {
 ({int year, int month, int day}) toJalali(int gy, int gm, int gd) {
   const cumulative = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
   final gy2 = gm > 2 ? gy + 1 : gy;
-  var days = 355666 +
+  var days =
+      355666 +
       365 * gy +
       (gy2 + 3) ~/ 4 -
       (gy2 + 99) ~/ 100 +

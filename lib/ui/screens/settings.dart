@@ -86,7 +86,8 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               const Muted(
-                'Iran Market داده‌ی TGJU را حدود هر ۳۰ دقیقه منتشر می‌کند؛ قیمت‌ها لحظه‌ای نیستند.',
+                'NerkhAra منبع اصلی است (هر ۱۰ دقیقه). Iran Market (داده‌ی TGJU، حدود هر '
+                '۳۰ دقیقه) پشتیبان و منبع تاریخچه است. قیمت‌ها لحظه‌ای نیستند.',
               ),
               const Attribution(),
             ],
