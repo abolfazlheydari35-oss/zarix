@@ -44,3 +44,7 @@ When starting a new session, read the log first and continue from the latest ver
 - When the user asks to finish/build/deliver ZARIX, read `CLAUDE_HANDOFF.md` after reading this file and the complete `PROJECT_CONTEXT.md`.
 - Treat `CLAUDE_HANDOFF.md` as the actionable execution checklist; `PROJECT_CONTEXT.md` remains the authoritative product specification, verified architecture, chronological record, and active bug tracker.
 - Do not stop at a plan or the first build fix: continue through implementation, tests, UI completion, and verified release APK unless a genuine approval-dependent blocker remains.
+
+## Approved visual design reference
+- Before changing any UI, read `docs/design/GLASSMORPHISM_REFERENCE.md`. It records the user's selected visual references (2, 11, 14), premium frosted-glass and restrained holographic material requirements, five coordinated multi-color palettes, screen-by-screen direction, visual asset rules, performance requirements, and real-device acceptance sequence.
+- The user explicitly rejects cheap/simple blur-card styling, clutter, excessive neon, and monochromatic themes. Midnight must be a coordinated navy/charcoal/gold/warm-white palette, not all blue.
