@@ -46,5 +46,10 @@ When starting a new session, read the log first and continue from the latest ver
 - Do not stop at a plan or the first build fix: continue through implementation, tests, UI completion, and verified release APK unless a genuine approval-dependent blocker remains.
 
 ## Approved visual design reference
-- Before changing any UI, read `docs/design/GLASSMORPHISM_REFERENCE.md`. It records the user's selected visual references (2, 11, 14), premium frosted-glass and restrained holographic material requirements, five coordinated multi-color palettes, screen-by-screen direction, visual asset rules, performance requirements, and real-device acceptance sequence.
+- Before changing any UI, read `docs/design/GLASSMORPHISM_REFERENCE.md`. It records the user's selected visual references (2, 11, 14), premium frosted-glass and restrained holographic material requirements, six coordinated multi-color palettes, screen-by-screen direction, visual asset rules, performance requirements, and real-device acceptance sequence.
 - The user explicitly rejects cheap/simple blur-card styling, clutter, excessive neon, and monochromatic themes. Midnight must be a coordinated navy/charcoal/gold/warm-white palette, not all blue.
+
+
+## Current theme count
+- The current approved selectable theme set is **six**: Dark Gold (default), Light Gold, Midnight, Emerald, Platinum, and Purple. Purple was added by explicit user approval on 2026-12-14.
+- Treat older historical notes mentioning five themes as superseded; do not implement a five-theme picker.
