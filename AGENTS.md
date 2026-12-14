@@ -24,3 +24,10 @@ At the end of every session that inspects, edits, tests, or attempts a build:
 7. Never delete or rewrite previous log entries.
 
 When starting a new session, read the log first and continue from the latest verified state rather than assuming the previous AI finished its task.
+
+
+## Requirement revision and supersession
+- Keep one authoritative current specification for every user decision.
+- When the user changes or corrects a prior requirement, update the existing active requirement in `PROJECT_CONTEXT.md`; do not merely append a new conflicting option.
+- Remove or clearly mark superseded suggestions as inactive. Historical log entries may remain for audit purposes, but must explicitly say they are superseded and must never be treated as current requirements.
+- Before implementing, check the latest user clarification and current specification. The latest explicit user instruction takes precedence over older notes and examples.
