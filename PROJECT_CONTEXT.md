@@ -388,3 +388,7 @@ General market-data rules:
 - **Warnings:** GitHub reports Node 20 and `setup-java@v4` deprecations.
 - **Still open:** BUG-002, BUG-003 (UI check), BUG-007 (visual check), GAP-001, full audit of the six calculator modes against the brief, screen-size and accessibility review. Repository is public and the old keystore Base64 was exposed in chat (unchanged).
 - **Next:** install `app-release.apk` on the phone and report what looks or behaves wrong.
+
+### 2026-12-14 08:31 (+03:30) — Claude (session 01AyXgZM4FfZXEmPVEqjbqrQ): pre-change note
+- User asked for the final APK to be built and delivered, and allowed use of the configured signing secrets (identity unchanged).
+- About to change CI only: verify APK signature/permissions, install and launch the release APK on an emulator, and publish it as a GitHub Release for `v*` tags. Risk: emulator steps can be slow or flaky; a failure blocks the release.
