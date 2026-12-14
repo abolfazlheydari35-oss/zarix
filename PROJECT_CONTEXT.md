@@ -284,54 +284,21 @@ General market-data rules:
 
 > **This section is deliberately separate from product requirements, architecture notes, and the general development log.** It is the live list of bugs that still need work. Remove an item from this active list as soon as its fix is implemented and verified. Keep a brief dated record of the fix and its verification in Section 7 so the history is preserved without leaving resolved bugs in the active list.
 
-### BUG-001 — Decimal comma is misread as a thousands separator
-- **Status:** Fix implemented — verification pending. The parser and regression tests were updated, but Dart tests could not be executed in this environment.
-- **Affected area:** `packages/zarix_core/lib/src/decimal.dart` and every calculator input parsed through `Dec.tryParse`.
-- **Reported behavior:** A value such as `3,5` may be parsed as `35` instead of `3.5`. The review also reports that `3/5`, a decimal notation used by some Persian users/keyboards, is rejected. This can materially distort weight, making-fee, and seller-profit calculations.
-- **Implementation:** A lone comma is now treated as a decimal separator unless it forms valid three-digit thousands grouping; valid comma grouping is removed before parsing. A single slash is accepted as a decimal separator only when no other decimal/grouping separator is present. Persian/Arabic digits, Arabic decimal/grouping marks, whitespace grouping, dot decimals, and scientific notation remain supported by the parser.
-- **Regression tests added:** `3,5`, `۳,۵`, `3/5`, `۳/۵`, valid grouped thousands, grouped thousands with dot decimals, whitespace grouping, malformed grouping, ambiguous mixed separators, and ordinary invalid input.
-- **Acceptance checks:** Added to `packages/zarix_core/test/run.dart`. Must run the core test runner and confirm the financial calculator parses the expected values before removing this item from the active list.
+### BUG-002 — Update-install over a previous APK
+- **Status:** Implemented — partly verified. CI runs 49213774483 and 49214558378 built debug and release APKs with the signing secrets. Certificate inspection and install-over-update on a device are **not run**.
+- **Affected area:** `tool/setup_android.sh`, `.github/workflows/build-apk.yml`.
+- **Acceptance checks:** Install the APK from one run, then the APK from a later run without uninstalling; settings must survive.
 
-### BUG-002 — New debug APK may not install as an update over the previous APK
-- **Status:** Fix implemented — verification pending. The workflow now supplies the four GitHub Actions secrets to Android setup, and both debug and release APKs are configured to use the same persistent upload key. A successful CI build and install-over-update test are still required.
-- **Affected area:** `.github/workflows/build-apk.yml` and Android signing configuration.
-- **Reported behavior:** GitHub Actions may generate a different debug signing key on each fresh runner. An APK signed with a different key cannot update an already installed APK with the same application ID; users may have to uninstall the old app and lose local app data/settings.
-- **Implementation:** `tool/setup_android.sh` now requires the four signing secrets, decodes the keystore into the ephemeral GitHub runner temp directory, writes a permission-restricted `android/key.properties`, and configures the same signing identity for both debug and release build types. `.github/workflows/build-apk.yml` passes `ZARIX_KEYSTORE_BASE64`, `ZARIX_KEYSTORE_PASSWORD`, `ZARIX_KEY_ALIAS`, and `ZARIX_KEY_PASSWORD` into that setup step. The keystore and properties file are generated only on the runner and are not committed. Do not silently change application ID or signing identity.
-- **Acceptance checks:** Confirm the workflow succeeds with the configured secrets; verify debug and release APK signatures use the configured certificate; build two APKs from separate workflow runs and verify the second installs as an update over the first while preserving app data. No signing/build/update verification has been completed yet.
+### BUG-003 — Chart history refresh
+- **Status:** Implemented — data layer verified by core tests (expiry, forced reload, failure keeps old data). The chart screen's pull-to-refresh is **not** covered by a widget test or device check.
+- **Acceptance checks:** On a device, pull to refresh the chart and confirm it reloads without restarting the app.
 
-### BUG-003 — Chart history does not refresh during the app session
-- **Status:** Confirmed by source inspection; runtime reproduction still pending.
-- **Affected area:** `packages/zarix_core/lib/src/history.dart`, `HistoryRepository`, and chart refresh/pull-to-refresh wiring in `lib/ui/screens/charts.dart`.
-- **Evidence:** `HistoryRepository.load()` memoizes results in `_memory` with no expiry/invalidation API. The chart screen's `Page` pull-to-refresh calls `AppState.refresh()` for current quotes; it does not clear/reload its history future. Thus the reported stale-history behavior is supported by the current code path, though no device/runtime reproduction was performed in this session.
-- **Required fix:** Add a controlled history cache policy and explicit invalidation/reload path. Ensure refresh actually fetches or reloads data and updates the chart without requiring app restart.
-- **Acceptance checks:** Tests prove cached data is reused within its intended lifetime, expired/invalidated data is reloaded, refresh updates visible chart state, and failures retain safe/clearly stale data rather than fabricating values.
+### BUG-007 — Five palettes and frosted glass
+- **Status:** Implemented — CI analyze, widget tests (palette apply/persist) and APK builds passed. Appearance, contrast and scrolling performance on a device are **not verified** (the calculator can stack up to nine blurred panels).
+- **Affected area:** `lib/app/theme.dart`, `lib/ui/widgets/widgets.dart`, settings screen.
 
-### BUG-004 — Only one functioning market-data provider is available
-- **Status:** Open — NerkhAra's HTTP endpoint and API schema are verified, but the Dart provider is still unimplemented.
-- **Affected area:** `packages/zarix_core/lib/src/providers.dart`, `packages/zarix_core/lib/src/repository.dart`, and provider tests.
-- **Evidence:** The bulk endpoint returned HTTP success in GitHub Actions run #27 and a real JSON sample was logged/artifacted. The same run's live check printed `NerkhAra: notConfigured (0)`; source inspection confirms `fetch()` still throws `ProviderNotConfigured`. Iran Market returned 12 usable quotes in that run.
-- **Required fix:** Implement the verified mapping contract in Section 2; add fixture-based tests for all target IDs, units, timestamp/stale handling, partial/malformed responses, and source provenance. Then verify primary/fallback selection and live results. Do not mark resolved merely because the endpoint is reachable.
-- **Acceptance checks:** Provider mapping and fallback tests use verified fixtures; live checks confirm current coverage where possible; source and timestamp remain attached to each quote; disagreement/abnormality is flagged without silently blending provider values.
-
-### BUG-005 — Historical chart prices do not validate their currency unit
-- **Status:** Confirmed by source inspection; source-schema/runtime impact still needs verification.
-- **Affected area:** `packages/zarix_core/lib/src/history.dart` and historical data mapping/normalization.
-- **Evidence:** `HistoryRepository.parse()` reads only `data[].t` and `data[].close`; it does not inspect or validate currency/unit metadata. The current Iran Market history response schema and whether it supplies unit metadata must be checked before selecting the correct normalization strategy.
-- **Required fix:** Verify the historical source schema, then validate/normalize each series using explicit source metadata; reject or mark unknown-unit data unavailable rather than guessing. Add tests for Rial, Toman, unknown/missing unit, and unit changes.
-- **Acceptance checks:** Add tests for Rial, Toman, unknown/missing unit, and unit changes across responses. Verify chart values are normalized consistently with current quotes and never silently shift by 10x.
-
-
-### BUG-006 — Flutter analyzer rejects converter swap assignment
-- **Status:** Confirmed by GitHub Actions run #27; open.
-- **Affected area:** `lib/ui/screens/calculator.dart:166`.
-- **Evidence:** Runs #27 (`49197244215`) and #28 (`49205954727`) failed `flutter analyze --no-fatal-infos` with two `pattern_assignment_not_local_variable` errors at line 166, columns 46 and 52. The expression assigns a record pattern to the State fields `from` and `to`; Dart only permits that pattern assignment for local variables.
-- **Required fix:** Replace the record-pattern assignment with a normal `setState(() { final temp = from; from = to; to = temp; })` block (or another analyzer-approved equivalent). Re-run analyzer and all relevant tests; verify the converter swap still works.
-
-### BUG-007 — Approved five-palette / frosted-glass design is not implemented
-- **Status:** Confirmed by source inspection; open.
-- **Affected area:** `lib/app/theme.dart`, `lib/app/state.dart`, `lib/ui/screens/settings.dart`, and `lib/ui/widgets/widgets.dart`.
-- **Evidence:** The current theme model defines only `ZarixColors.dark` and `ZarixColors.light`; Settings exposes a binary dark-theme switch. The shared `Panel` widget uses a solid `c.card` Material surface and has no blur/translucency implementation. This does not yet meet the approved five palettes or restrained frosted-glass requirements in Section 2.
-- **Required fix:** Implement the five approved color palettes in one shared design system; theme selection must change colors only. Apply restrained frosted-glass treatment to primary price cards/prominent panels, preserve contrast/performance, and add UI/state tests plus Android visual checks.
+### GAP-001 — Coin visuals
+- **Status:** Open. No coin images yet; the specification needs verified references and lawful assets.
 
 ### Bug-list maintenance policy
 - Keep this section limited to **currently unresolved** bugs. Do not leave fixed/verified bugs here.
@@ -412,3 +379,12 @@ General market-data rules:
 - About to change: (1) BUG-006 converter swap; (2) NerkhAra provider and tests from the real sample in that run's log; (3) BUG-003 history refresh and BUG-005 history unit validation; (4) BUG-007 five palettes and frosted glass; (5) progress file `PROGRESS.md`.
 - Known risks: Flutter is not available in the editing environment (GitHub Actions is the only analyzer/widget-test/APK check). NerkhAra `updated_utc` values have no time-zone suffix and must be read as UTC.
 - A web (TypeScript) prototype I had started before reading these notes is parked on branch `web-prototype`; it is **not** part of main and does not supersede the Flutter decision.
+
+### 2026-12-14 08:23 (+03:30) — Claude (session 01AyXgZM4FfZXEmPVEqjbqrQ): result of the pre-change note
+- **Changed:** converter swap (BUG-006); `import Properties/FileInputStream` in the Kotlin signing snippet (debug build failed at `build.gradle.kts:50` in run 49213356856; signing identity unchanged); `NerkhAraProvider` with a real filtered fixture (BUG-004); history unit validation, 6-hour expiry and forced reload (BUG-003, BUG-005); source names removed from price cards, attribution kept at screen bottom and set to Iran Market on charts; five palettes and frosted-glass highlight panels (BUG-007); workflow prints the 12 NerkhAra items.
+- **Commands and results:** core `dart analyze` no issues and `dart run test/run.dart` 26 passed (local, Dart 3.14.3). CI run 49213356856: analyze and widget tests passed, debug build failed. CI run 49213774483: success, live check NerkhAra ok (12) and Iran Market ok (12), `app-debug.apk` and `app-release.apk` (49.4MB) built. CI run 49214558378 (palettes and glass): success.
+- **Resolved and verified:** BUG-001 (parser tests pass in CI), BUG-004, BUG-005 (history file `meta.currency` inspected: IRT for USD, USD for XAU; tests), BUG-006.
+- **Not run:** device install, visual check, update-install, APK certificate inspection. The APK artifact could not be downloaded from the editing environment (storage host blocked).
+- **Warnings:** GitHub reports Node 20 and `setup-java@v4` deprecations.
+- **Still open:** BUG-002, BUG-003 (UI check), BUG-007 (visual check), GAP-001, full audit of the six calculator modes against the brief, screen-size and accessibility review. Repository is public and the old keystore Base64 was exposed in chat (unchanged).
+- **Next:** install `app-release.apk` on the phone and report what looks or behaves wrong.
