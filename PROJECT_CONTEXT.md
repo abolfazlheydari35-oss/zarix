@@ -215,3 +215,49 @@ Rules:
 - Updated README with a concise summary of current approved design requirements. Updated AGENTS.md with the rule that newer user corrections replace older active requirements.
 - Documentation only: no application source code or assets changed. No tests, builds, live API checks, or device checks were run.
 - Next: use the current requirements in Sections 1–2 as authoritative; inspect existing theme/state and coin-card UI before implementing.
+
+## 8. Active bug list — unresolved issues only
+
+> **This section is deliberately separate from product requirements, architecture notes, and the general development log.** It is the live list of bugs that still need work. Remove an item from this active list as soon as its fix is implemented and verified. Keep a brief dated record of the fix and its verification in Section 7 so the history is preserved without leaving resolved bugs in the active list.
+
+### BUG-001 — Decimal comma is misread as a thousands separator
+- **Status:** Open — reported by the latest external code review; not independently reproduced in this session.
+- **Affected area:** `packages/zarix_core/lib/src/decimal.dart` and every calculator input parsed through `Dec.tryParse`.
+- **Reported behavior:** A value such as `3,5` may be parsed as `35` instead of `3.5`. The review also reports that `3/5`, a decimal notation used by some Persian users/keyboards, is rejected. This can materially distort weight, making-fee, and seller-profit calculations.
+- **Required investigation/fix:** Inspect the parser and existing locale/separator tests. Treat comma as a thousands separator only when grouping is valid (three-digit groups); support slash as a decimal separator if it can be done without ambiguity. Preserve valid existing Persian/Arabic digit and grouping behavior.
+- **Acceptance checks:** Add regression tests for `3,5`, `۳,۵`, `3/5`, `۳/۵`, valid grouped thousands, malformed grouping, and ordinary dot decimals. Confirm financial calculations receive the intended numeric value.
+
+### BUG-002 — New debug APK may not install as an update over the previous APK
+- **Status:** Open — reported by the latest external code review; signing configuration not independently inspected in this session.
+- **Affected area:** `.github/workflows/build-apk.yml` and Android signing configuration.
+- **Reported behavior:** GitHub Actions may generate a different debug signing key on each fresh runner. An APK signed with a different key cannot update an already installed APK with the same application ID; users may have to uninstall the old app and lose local app data/settings.
+- **Required investigation/fix:** Inspect actual workflow signing behavior. Configure a stable signing identity for distributable builds using a user-approved keystore stored securely in GitHub Secrets. Never commit keystore files or passwords. Do not silently change application ID or signing identity.
+- **Acceptance checks:** Build two APKs from separate workflow runs using the same signing identity; verify the second installs as an update over the first and preserves app data. Document debug versus release signing behavior.
+
+### BUG-003 — Chart history does not refresh during the app session
+- **Status:** Open — reported by the latest external code review; not independently reproduced in this session.
+- **Affected area:** `packages/zarix_core/lib/src/history.dart`, `HistoryRepository`, and chart refresh/pull-to-refresh wiring in `lib/ui/screens/charts.dart`.
+- **Reported behavior:** History is retained in memory without an effective expiry/invalidation path, so refresh actions and pull-to-refresh may continue showing old chart data until the app is closed.
+- **Required investigation/fix:** Trace repository cache lifetime, refresh callbacks, and UI state updates. Add a controlled history cache policy and explicit invalidation/reload path. Ensure refresh actually fetches or reloads data and updates the chart without requiring app restart.
+- **Acceptance checks:** Tests prove cached data is reused within its intended lifetime, expired/invalidated data is reloaded, refresh updates visible chart state, and failures retain safe/clearly stale data rather than fabricating values.
+
+### BUG-004 — Only one functioning market-data provider is available
+- **Status:** Open — consistent with the previously documented NerkhAra stub; provider availability still requires live verification.
+- **Affected area:** `packages/zarix_core/lib/src/providers.dart` and `packages/zarix_core/lib/src/repository.dart`.
+- **Reported behavior:** Iran Market is currently the only functioning provider; `NerkhAraProvider.fetch()` remains unconfigured. If Iran Market is unavailable, there may be no independent fallback. Cross-provider comparison/review status cannot work as intended with only one source.
+- **Required investigation/fix:** Inspect an actual NerkhAra response and verify schema, symbols, units, timestamps, access conditions, and coverage before implementing it. Do not guess fields or claim it is a valid fallback based only on documentation. If it cannot be verified, keep it disabled and clearly document the limitation.
+- **Acceptance checks:** Provider mapping and fallback tests use verified fixtures; live checks confirm current coverage where possible; source and timestamp remain attached to each quote; disagreement/abnormality is flagged without silently blending provider values.
+
+### BUG-005 — Historical chart prices do not validate their currency unit
+- **Status:** Open — reported by the latest external code review; not independently reproduced in this session.
+- **Affected area:** `packages/zarix_core/lib/src/history.dart` and historical data mapping/normalization.
+- **Reported behavior:** Current quotes reportedly validate Rial/Toman units, but historical chart values do not consistently validate units. If the source changes units, chart values could be wrong by a factor of ten without a visible error.
+- **Required investigation/fix:** Trace the historical source schema and normalization path. Validate/normalize the unit for each historical series using verified source metadata; reject or mark unknown-unit data unavailable rather than guessing.
+- **Acceptance checks:** Add tests for Rial, Toman, unknown/missing unit, and unit changes across responses. Verify chart values are normalized consistently with current quotes and never silently shift by 10x.
+
+### Bug-list maintenance policy
+- Keep this section limited to **currently unresolved** bugs. Do not leave fixed/verified bugs here.
+- As soon as a new bug, failed check, or material regression is discovered, add it here promptly with an ID, affected area, observed evidence, status, and acceptance checks. Clearly distinguish reproduced facts from reports or hypotheses.
+- When a bug is fixed and the fix is verified, remove it from this active list in the same documentation update and append a dated resolution entry to Section 7, including files changed, tests/commands and exact results. If a fix is implemented but not verified, do not remove it; mark it as fixed-but-unverified until verification succeeds.
+- Never erase the historical record of a discovered or resolved issue from Section 7. The active bug list and historical log serve different purposes.
+- Do not silently rewrite an issue's meaning or mark it resolved merely because code was edited; require a passing regression check or a clearly documented reason verification is impossible.
