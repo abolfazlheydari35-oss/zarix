@@ -20,7 +20,7 @@ mkdir -p shots
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
 shot home
 read -r W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr 'x' ' ')
-adb shell input swipe $((W * 8 / 10)) $((H * 27 / 100)) $((W * 2 / 10)) $((H * 27 / 100)) 250
+adb shell input swipe $((W * 8 / 10)) $((H * 25 / 100)) $((W * 2 / 10)) $((H * 25 / 100)) 250
 sleep 3
 shot home-swiped
 dump

@@ -62,6 +62,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
+          profile: pixel_6
           arch: x86_64
           script: bash tool/smoke_test.sh
       - name: Keep screenshots for review
