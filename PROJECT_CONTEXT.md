@@ -211,3 +211,10 @@ Rules:
 - Clarification from the user: all themes must retain exactly the same overall visual style, layout language, glassmorphism treatment, component shapes, typography hierarchy, spacing, and animation behavior. "Multiple themes" means **color palettes only**, not different design styles or UI layouts.
 - Build one shared design system and let users switch between coordinated color schemes (for example charcoal/champagne, light neutral/gold, and midnight/navy). Theme changes may alter background/surface/text/accent/status/chart colors and contrast treatments as needed, but must not redesign components or change the app's visual identity.
 - All themes should preserve the same frosted-glass character and consistent component styling; adapt glass tint/border/shadow colors to the selected palette while keeping content readable.
+
+
+### Theme count clarified — five color palettes
+- The app should offer **exactly five selectable color themes/palettes**.
+- All five must use the same single ZARIX design system: identical layouts, components, typography, spacing, shapes, glassmorphism/frosted-glass treatment, and motion language. Only coordinated colors change.
+- Suggested palette set (final exact color tokens can be tuned during UI implementation): (1) Charcoal + Champagne Gold, (2) Light Ivory + Gold, (3) Midnight Navy + Soft Gold, (4) Deep Emerald + Warm Gold, (5) Graphite + Silver/Platinum.
+- Apply each palette consistently across backgrounds, glass surfaces/tints, text, borders, accent colors, market up/down indicators, charts, and navigation. Preserve contrast and accessibility in all five.
