@@ -16,7 +16,7 @@ The user selected the visual styles numbered **2, 11, and 14** from the two prev
 
 **Important:** These are visual inspiration references, not permission to copy their exact screens, branding, illustrations, source files, or proprietary assets. Open the source pages to inspect the images and full projects. Preserve creator attribution. Build an original ZARIX visual identity and original app screens.
 
-**Asset availability note:** This repository commit records the exact reference image/project pages and their design interpretation as durable handoff material. It does not contain downloaded binary copies of the creators' images. Do not claim that reference image files themselves have been uploaded. If image files are later added, use assets with appropriate permission/licensing or user-provided files, and record provenance.
+**Asset availability note:** The user has now uploaded three visual reference images to `docs/design/`. These are user-provided inspiration images, not verified copies of the three linked creator projects. Their exact paths and intended interpretation are recorded in Section 10 below. The original source pages remain useful for inspecting the selected projects.
 
 ## 2. What the user means by "real premium glass"
 
@@ -106,3 +106,16 @@ The user reports that the installed app feels slow; the cause is unknown. Do not
 ## 9. Current status
 
 This is a documentation/handoff update only. No Flutter/Dart source code, app assets, animations, themes, or runtime behavior were changed by adding this document. No Flutter tests, APK build, install, screenshots, or device profiling were run as part of this documentation update.
+
+
+## 10. User-uploaded visual reference images — added 2026-12-14
+
+The following three PNG files are present in the repository and were opened and visually inspected. Claude and future contributors **must inspect all three images directly** before implementing the glass material and theme styling:
+
+1. `docs/design/Screenshot 2026-12-14 093938.png` — purple glass/weather UI. Useful for translucent layered panels, soft purple-tinted reflections, depth, and how the background interacts with glass. Treat the weather content and purple palette as visual examples only; ZARIX must use its approved five palettes.
+2. `docs/design/Screenshot 2026-12-14 094112.png` — green glass/analytics UI. Useful for restrained green-tinted glass, transparent lower panels, clean data hierarchy, and the relationship between chart/data content and glass surfaces. Do not copy its energy-dashboard layout or green-only palette.
+3. `docs/design/image.png` — dark banking/wallet UI. Useful for compact financial information, dark layered surfaces, restrained gradients/reflections, and card/list hierarchy. Do not copy its branding, content, or exact screen composition.
+
+**How to combine these references:** Use the uploaded images as additional concrete visual guidance alongside the three selected source projects in Section 1. Extract material quality, depth, reflections, translucency, and visual restraint—not their unrelated product layouts or color schemes. The ZARIX design must still follow the approved five coordinated palettes and six-screen structure in this document.
+
+**Repository check:** All three files were confirmed present on the `main` branch and their PNG contents were successfully retrieved and visually inspected. No app source code or runtime assets were changed by this reference upload.
