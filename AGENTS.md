@@ -31,3 +31,10 @@ When starting a new session, read the log first and continue from the latest ver
 - When the user changes or corrects a prior requirement, update the existing active requirement in `PROJECT_CONTEXT.md`; do not merely append a new conflicting option.
 - Remove or clearly mark superseded suggestions as inactive. Historical log entries may remain for audit purposes, but must explicitly say they are superseded and must never be treated as current requirements.
 - Before implementing, check the latest user clarification and current specification. The latest explicit user instruction takes precedence over older notes and examples.
+
+## Active bug list maintenance (mandatory)
+- Keep the dedicated **Active bug list — unresolved issues only** in `PROJECT_CONTEXT.md` separate from product requirements, architecture notes, and the general change/error log.
+- Whenever a new bug, regression, failed check, or material defect is discovered, add it to that active list promptly. Include an ID, affected files/area, evidence, status, and concrete acceptance checks. Label unverified reports as reports; never present them as reproduced facts.
+- When a bug is fixed **and verified**, remove it from the active list and append a dated resolution record to the historical log in `PROJECT_CONTEXT.md`, including changed files and exact test/build results. If implemented but not verified, keep it listed as fixed-but-unverified.
+- Never leave resolved bugs in the active list, and never erase their historical resolution record. Do not mark an issue resolved just because code was edited.
+- Before ending each session, reconcile the active list against the work actually completed and append the required session log entry.
