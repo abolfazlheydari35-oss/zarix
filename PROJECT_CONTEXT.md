@@ -214,11 +214,15 @@ Rules:
 - The three palette examples originally mentioned in this clarification were provisional and are superseded by the definitive five-palette list below.
 
 
-### Theme count clarified — five color palettes
-- The app should offer **exactly five selectable color themes/palettes**.
-- All five must use the same single ZARIX design system: identical layouts, components, typography, spacing, shapes, glassmorphism/frosted-glass treatment, and motion language. Only coordinated colors change.
-- Suggested palette set (final exact color tokens can be tuned during UI implementation): (1) Charcoal + Champagne Gold, (2) Light Ivory + Gold, (3) Midnight Navy + Soft Gold, (4) Deep Emerald + Warm Gold, (5) Graphite + Silver/Platinum.
-- Apply each palette consistently across backgrounds, glass surfaces/tints, text, borders, accent colors, market up/down indicators, charts, and navigation. Preserve contrast and accessibility in all five.
+### Five approved color palettes — current and authoritative
+1. **Dark Gold:** charcoal/near-black with champagne gold.
+2. **Light Gold:** ivory/cream and white with gold.
+3. **Midnight:** deep navy with soft gold.
+4. **Emerald:** deep emerald green with warm gold.
+5. **Platinum:** graphite with silver/platinum accents.
+- These are the only five theme choices currently approved. Do not add a sixth or present earlier provisional theme sets as active options.
+- Exact color values may be tuned during visual implementation, but the palette identities and count remain five unless the user explicitly revises them.
+- Apply palette tokens consistently to backgrounds, frosted-glass surfaces, text, borders, accents, positive/negative indicators, charts, and navigation. Preserve accessibility and contrast.
 
 
 ### 2026-12-14 — User clarification: later changes replace earlier requirements
@@ -226,3 +230,13 @@ Rules:
 - Applied here: removed the earlier three-theme palette examples as active requirements. The active requirement is exactly five palettes, listed in "Theme count clarified" above. Do not offer the old three as an additional set or preserve them as active alternatives.
 - General rule: maintain one authoritative current requirement per decision. When a user revises it, edit the old requirement/log summary to mark it superseded and update the current specification. Preserve historical audit information only where needed, clearly labeled as superseded; never let historical notes conflict with the current active spec.
 - No application code/assets changed. No tests/builds run.
+
+
+### 2026-12-14 — Documentation consistency audit and cleanup
+- Re-read the complete current `PROJECT_CONTEXT.md`, `AGENTS.md`, and `README.md`; inspected the repository file tree to identify the maintained project documents.
+- Found historical theme notes that repeated provisional three-theme examples after the user had explicitly finalized five palettes. Reworded the historical entry as superseded and consolidated the active rules into one authoritative theme-system section.
+- Current design decisions now state: exactly five palettes (Dark Gold, Light Gold, Midnight, Emerald, Platinum); all share one fixed layout/component/typography/spacing/animation system; only colors change; frosted-glass treatment remains consistent; Dark Gold is the default unless the user changes it.
+- Kept professional restrained animations and individual verified coin visuals as active requirements. No coin design is to be presented as authentic without a verified reference.
+- Documentation only; no application source code, assets, or runtime behavior changed. No tests, builds, live API checks, or device checks were run.
+- Remaining limitation: this audit covered maintained project documentation and repository file inventory, not every implementation source file or the original prompt attachment in the user's chat history. Existing implementation still needs separate code-level review before UI work.
+- Next: use this consolidated specification as the sole active design requirement when inspecting and implementing the UI.
