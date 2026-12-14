@@ -7,48 +7,104 @@ import 'package:zarix_core/zarix_core.dart';
 import '../../app/state.dart';
 import '../../app/theme.dart';
 
-/// Card surface. Highlighted panels are frosted glass; the rest stay solid so
-/// that scrolling stays smooth.
+/// Glass surface: translucent gradient, a light-catching edge and soft depth.
+/// Real blur is opt-in ([frosted]) because it is costly on long pages.
 class Panel extends StatelessWidget {
   const Panel({
     super.key,
     required this.child,
     this.highlight = false,
+    this.frosted = false,
     this.onTap,
+    this.padding = const EdgeInsets.all(16),
+    this.margin = const EdgeInsets.only(bottom: 12),
   });
   final Widget child;
-  final bool highlight;
+  final bool highlight, frosted;
   final VoidCallback? onTap;
+  final EdgeInsets padding, margin;
 
   @override
   Widget build(BuildContext context) {
     final c = ZarixColors.of(context);
-    final radius = BorderRadius.circular(18);
-    Widget surface = Material(
-      color: highlight ? c.card.withValues(alpha: 0.58) : c.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(
-          color: highlight ? c.gold.withValues(alpha: 0.42) : c.border,
+    final dark = c.brightness == Brightness.dark;
+    final radius = BorderRadius.circular(24);
+    Color tint(double a) => Colors.white.withValues(alpha: a);
+    Widget surface = CustomPaint(
+      foregroundPainter: _GlassEdge(c, highlight),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: dark
+                ? [
+                    tint(highlight ? 0.14 : 0.08),
+                    tint(0.035),
+                    c.glow.withValues(alpha: highlight ? 0.16 : 0.07),
+                  ]
+                : [
+                    tint(0.88),
+                    tint(0.62),
+                    c.glow.withValues(alpha: highlight ? 0.22 : 0.10),
+                  ],
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            child: Padding(padding: padding, child: child),
+          ),
         ),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(padding: const EdgeInsets.all(16), child: child),
-      ),
     );
-    if (highlight) {
+    if (frosted) {
       surface = ClipRRect(
         borderRadius: radius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: surface,
         ),
       );
     }
-    return Padding(padding: const EdgeInsets.only(bottom: 10), child: surface);
+    return Padding(padding: margin, child: surface);
   }
+}
+
+/// Thin edge that is bright where light hits and faintly coloured opposite.
+class _GlassEdge extends CustomPainter {
+  _GlassEdge(this.c, this.strong);
+  final ZarixColors c;
+  final bool strong;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final light = c.brightness == Brightness.dark ? Colors.white : c.gold;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect.deflate(0.6), const Radius.circular(23.4)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            light.withValues(alpha: strong ? 0.55 : 0.28),
+            light.withValues(alpha: 0.06),
+            c.glow2.withValues(alpha: strong ? 0.35 : 0.14),
+            c.gold.withValues(alpha: strong ? 0.55 : 0.20),
+          ],
+          stops: const [0, 0.4, 0.75, 1],
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GlassEdge old) => old.c != c || old.strong != strong;
 }
 
 /// Static palette-tinted light behind the whole app.
@@ -59,15 +115,16 @@ class Backdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ZarixColors.of(context);
-    Widget glow(Alignment center, double strength, Widget inner) =>
+    final k = c.brightness == Brightness.dark ? 1.0 : 1.3;
+    Widget glow(Alignment center, Color color, double alpha, Widget inner) =>
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: RadialGradient(
               center: center,
-              radius: 0.9,
+              radius: 0.85,
               colors: [
-                c.gold.withValues(alpha: strength),
-                c.gold.withValues(alpha: 0),
+                color.withValues(alpha: (alpha * k).clamp(0, 1)),
+                color.withValues(alpha: 0),
               ],
             ),
           ),
@@ -76,9 +133,15 @@ class Backdrop extends StatelessWidget {
     return ColoredBox(
       color: c.background,
       child: glow(
-        const Alignment(0.9, -0.7),
-        0.20,
-        glow(const Alignment(-1, 0.55), 0.10, child),
+        const Alignment(1, -0.75),
+        c.glow,
+        0.42,
+        glow(
+          const Alignment(-1.1, 0.05),
+          c.glow2,
+          0.26,
+          glow(const Alignment(0.8, 0.95), c.glow, 0.24, child),
+        ),
       ),
     );
   }
@@ -139,76 +202,15 @@ class QuoteMeta extends StatelessWidget {
       children: [
         Icon(Icons.circle, size: 7, color: color),
         const SizedBox(width: 6),
-        Expanded(child: Muted(text, size: 11)),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: c.muted, fontSize: 11),
+          ),
+        ),
       ],
-    );
-  }
-}
-
-/// Price card for one instrument.
-class PriceTile extends StatelessWidget {
-  const PriceTile(
-    this.instrument, {
-    super.key,
-    this.highlight = false,
-    this.extra,
-  });
-  final Instrument instrument;
-  final bool highlight;
-  final Widget? extra;
-
-  @override
-  Widget build(BuildContext context) {
-    final app = AppScope.of(context);
-    final c = ZarixColors.of(context);
-    final q = app.market[instrument];
-    final price = q == null
-        ? '—'
-        : instrument.pricedInUsd
-        ? faNumber(q.price, decimals: 2)
-        : app.money(q.price);
-    final unit = instrument.pricedInUsd ? 'دلار' : app.moneyUnit;
-    return Panel(
-      highlight: highlight,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  instrument.nameFa,
-                  style: const TextStyle(fontWeight: FontWeight.w500),
-                ),
-              ),
-              ChangeBadge(q?.changePct),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.end,
-            spacing: 6,
-            children: [
-              Text(
-                price,
-                style: TextStyle(
-                  fontSize: highlight ? 32 : 22,
-                  fontWeight: FontWeight.w700,
-                  color: highlight ? c.gold : c.text,
-                ),
-              ),
-              Muted(
-                q == null
-                    ? 'داده در دسترس نیست'
-                    : '$unit · ${instrument.unitFa}',
-              ),
-            ],
-          ),
-          if (extra != null) extra!,
-          const SizedBox(height: 6),
-          QuoteMeta(q),
-        ],
-      ),
     );
   }
 }
@@ -311,18 +313,21 @@ class Choices<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
     padding: const EdgeInsets.only(bottom: 10),
-    child: Wrap(
-      spacing: 8,
-      runSpacing: 4,
+    child: Row(
       children: [
         for (final v in values)
-          ChoiceChip(
-            label: Text(label(v)),
-            selected: v == selected,
-            showCheckmark: false,
-            onSelected: (_) => onSelected(v),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: ChoiceChip(
+              label: Text(label(v)),
+              selected: v == selected,
+              showCheckmark: false,
+              shape: const StadiumBorder(),
+              onSelected: (_) => onSelected(v),
+            ),
           ),
       ],
     ),

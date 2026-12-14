@@ -50,8 +50,8 @@ Holographic reflections may contain several subtle complementary hues, but their
 
 Keep the six existing destinations and all current functionality:
 
-- **Home:** compact brand/header; discreet source and last-update metadata; one dominant featured 18K gold panel; only a few important secondary quotes in a tidy compact layout; a small, clearly grouped shortcut area. Do not put every market instrument on Home.
-- **Gold & Coins:** separate gold and coin sections; spacious hierarchy; compact rows for secondary instruments; each coin type has its own correct, distinct verified visual; gold has its own dedicated symbol/image.
+- **Home (user decision 2026-12-15, replaces the earlier composition):** compact header and last-update line; three separate swipeable lines (gold, coin, currency), one card per price; swiping the finger left shows the next price; the gold line is the frosted hero; a small shortcut panel below.
+- **Gold & Coins:** a gold line and a coin line with the same swipe behaviour.
 - **Currencies:** clean consistent list; small correct flag in the same position; currency name/code, price, and subtle movement. Correct flags: USD United States, EUR European Union, TRY Turkey, IRR/IRT Iran.
 - **Calculator:** one task at a time; clear mode selection; calm input hierarchy; prominent result; detailed breakdown secondary/collapsible. Preserve existing calculation behavior and financial precision.
 - **Charts:** readable chart with sufficient space; clear instrument and range selection; legible values; show only real supported historical data.

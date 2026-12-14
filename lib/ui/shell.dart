@@ -105,32 +105,42 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             SettingsScreen(),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: app.tab,
-          onDestinationSelected: app.goTo,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              label: 'خانه',
+        bottomNavigationBar: SafeArea(
+          child: Panel(
+            margin: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+            padding: EdgeInsets.zero,
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: true,
+              child: NavigationBar(
+                selectedIndex: app.tab,
+                onDestinationSelected: app.goTo,
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon(Icons.home_outlined),
+                    label: 'خانه',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.toll_outlined),
+                    label: 'طلا و سکه',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.currency_exchange),
+                    label: 'ارزها',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.calculate_outlined),
+                    label: 'حسابگر',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.show_chart),
+                    label: 'نمودار',
+                  ),
+                  NavigationDestination(icon: Icon(Icons.tune), label: 'تنظیمات'),
+                ],
+              ),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.toll_outlined),
-              label: 'طلا و سکه',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.currency_exchange),
-              label: 'ارزها',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.calculate_outlined),
-              label: 'حسابگر',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.show_chart),
-              label: 'نمودار',
-            ),
-            NavigationDestination(icon: Icon(Icons.tune), label: 'تنظیمات'),
-          ],
+          ),
         ),
       ),
     );

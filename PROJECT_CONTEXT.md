@@ -502,3 +502,6 @@ General market-data rules:
 - **Reference:** `docs/design/Screenshot 2026-12-14 093938.png`; use it as inspiration for violet-tinted glass material, not as a screen/layout or exact palette to copy.
 - **Documentation changed:** `PROJECT_CONTEXT.md` and `docs/design/GLASSMORPHISM_REFERENCE.md`. This is a specification update only; Flutter/Dart source code, app assets, tests, APK, and runtime behavior were not changed. No build or device test was run.
 - **Next implementation requirement:** update theme definitions and Settings theme picker to expose all six options, then test Purple contrast/readability alongside Dark Gold and at least one other palette.
+
+### 2026-12-15 00:50 (+03:30) — Claude (claude-sonnet-5-5): swipe lines and glass redesign, version 1.1.0
+- **Pre-change note:** User request: gold, coin and currency prices each in their own single horizontal line; swiping left shows the next price; improve the whole UI towards the references; build 1.1.0 signed with the same key so it updates in place. This supersedes the earlier "one dominant panel plus secondary quotes" Home composition. Risk: Flutter is not available in the editing environment; GitHub Actions is the only analyzer, test, build and screenshot check.

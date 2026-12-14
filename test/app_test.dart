@@ -75,17 +75,32 @@ void main() {
     await finish(tester);
   });
 
-  testWidgets('all five palettes apply and persist', (tester) async {
+  testWidgets('all six palettes apply and persist', (tester) async {
     final state = await start(tester);
     state.goTo(5);
     await tester.pumpAndSettle();
-    expect(ZarixColors.all, hasLength(5));
+    expect(ZarixColors.all, hasLength(6));
     for (final palette in ZarixColors.all) {
       await state.setPalette(palette);
       await tester.pumpAndSettle();
       expect(await state.store.read('palette'), palette.id);
       expect(tester.takeException(), isNull);
     }
+    await finish(tester);
+  });
+
+  testWidgets('swiping left moves along the gold line', (tester) async {
+    await start(tester);
+    expect(find.text('مثقال طلا (آبشده)'), findsNothing);
+    final before = tester.getTopLeft(find.text('طلای ۲۴ عیار')).dx;
+    await tester.fling(
+      find.text('طلای ۱۸ عیار'),
+      const Offset(-250, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('طلای ۲۴ عیار')).dx, lessThan(before));
+    expect(tester.takeException(), isNull);
     await finish(tester);
   });
 

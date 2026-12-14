@@ -5,7 +5,7 @@ import '../../app/state.dart';
 import '../../app/theme.dart';
 import '../widgets/widgets.dart';
 
-const appVersion = '1.0.0';
+const appVersion = '1.1.0';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -36,11 +36,13 @@ class SettingsScreen extends StatelessWidget {
                 child: Muted('رنگ‌بندی'),
               ),
               const SizedBox(height: 6),
-              Choices<ZarixColors>(
-                values: ZarixColors.all,
-                selected: app.palette,
-                label: (p) => p.nameFa,
-                onSelected: app.setPalette,
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final p in ZarixColors.all)
+                    _Swatch(p, p.id == app.palette.id, () => app.setPalette(p)),
+                ],
               ),
               toggle(
                 'نمایش قیمت‌ها به ریال',
@@ -131,11 +133,57 @@ class SettingsScreen extends StatelessWidget {
                 'توصیه‌ی سرمایه‌گذاری نیست.',
               ),
               SizedBox(height: 6),
-              Muted('نسخه ۱٫۰٫۰ · قلم Vazirmatn (مجوز OFL)'),
+              Muted('نسخه ۱٫۱٫۰ · قلم Vazirmatn (مجوز OFL)'),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+class _Swatch extends StatelessWidget {
+  const _Swatch(this.palette, this.selected, this.onTap);
+  final ZarixColors palette;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ZarixColors.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          width: 92,
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected ? c.gold : c.border,
+              width: selected ? 1.6 : 1,
+            ),
+          ),
+          child: Column(
+            children: [
+              Container(
+                height: 34,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(11),
+                  gradient: LinearGradient(
+                    colors: [palette.background, palette.glow, palette.gold],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(palette.nameFa, style: const TextStyle(fontSize: 11)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

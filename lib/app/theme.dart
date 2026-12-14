@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Five palettes over one design system: only colours differ between them.
+/// Six palettes over one design system: only colours differ between them.
 class ZarixColors extends ThemeExtension<ZarixColors> {
   const ZarixColors({
     required this.id,
@@ -14,6 +14,8 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
     required this.muted,
     required this.up,
     required this.down,
+    required this.glow,
+    required this.glow2,
   });
 
   final String id, nameFa;
@@ -21,6 +23,9 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
 
   /// [gold] is the accent; on Platinum it is silver.
   final Color background, card, border, gold, text, muted, up, down;
+
+  /// Coloured light behind the glass and in its reflections.
+  final Color glow, glow2;
 
   static const darkGold = ZarixColors(
     id: 'darkGold',
@@ -34,6 +39,8 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
     muted: Color(0xFF9C968D),
     up: Color(0xFF72BE91),
     down: Color(0xFFDB7D74),
+    glow: Color(0xFFC08A3E),
+    glow2: Color(0xFF6E5A8C),
   );
 
   static const lightGold = ZarixColors(
@@ -48,6 +55,8 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
     muted: Color(0xFF6B665C),
     up: Color(0xFF1F7446),
     down: Color(0xFFAB3D36),
+    glow: Color(0xFFE7C679),
+    glow2: Color(0xFFD9A7A0),
   );
 
   static const midnight = ZarixColors(
@@ -62,6 +71,8 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
     muted: Color(0xFF93A0B8),
     up: Color(0xFF6FC79C),
     down: Color(0xFFE5857E),
+    glow: Color(0xFF2F5FA8),
+    glow2: Color(0xFFB0894F),
   );
 
   static const emerald = ZarixColors(
@@ -76,6 +87,8 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
     muted: Color(0xFF94ADA2),
     up: Color(0xFF7FD6A4),
     down: Color(0xFFEC8F84),
+    glow: Color(0xFF1E9C74),
+    glow2: Color(0xFFB8934A),
   );
 
   static const platinum = ZarixColors(
@@ -90,9 +103,34 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
     muted: Color(0xFF99A0AA),
     up: Color(0xFF75C39A),
     down: Color(0xFFE0837C),
+    glow: Color(0xFF8592A8),
+    glow2: Color(0xFFA89888),
   );
 
-  static const all = [darkGold, lightGold, midnight, emerald, platinum];
+  static const purple = ZarixColors(
+    id: 'purple',
+    nameFa: 'بنفش',
+    brightness: Brightness.dark,
+    background: Color(0xFF130C1F),
+    card: Color(0xFF22172F),
+    border: Color(0xFF3B2C4E),
+    gold: Color(0xFFDCC4A0),
+    text: Color(0xFFF5F0EA),
+    muted: Color(0xFFAB9DBB),
+    up: Color(0xFF79CBA0),
+    down: Color(0xFFE88A8F),
+    glow: Color(0xFF7B4BC0),
+    glow2: Color(0xFFB58AD8),
+  );
+
+  static const all = [
+    darkGold,
+    lightGold,
+    midnight,
+    emerald,
+    platinum,
+    purple,
+  ];
 
   static ZarixColors byId(String? id) =>
       all.firstWhere((p) => p.id == id, orElse: () => darkGold);
@@ -138,7 +176,8 @@ ThemeData zarixTheme(ZarixColors c) {
       centerTitle: false,
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: c.card,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       indicatorColor: c.gold.withValues(alpha: 0.18),
       height: 68,
       labelTextStyle: WidgetStateProperty.resolveWith(

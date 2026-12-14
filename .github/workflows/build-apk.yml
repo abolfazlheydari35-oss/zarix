@@ -64,6 +64,13 @@ jobs:
           api-level: 34
           arch: x86_64
           script: bash tool/smoke_test.sh
+      - name: Keep screenshots for review
+        if: always() && github.ref == 'refs/heads/ui-swipe-lines'
+        run: |
+          test -d shots || exit 0
+          cd shots && git init -q && git checkout -qb ci-screens && git add . 
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "screens ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" ci-screens
       - uses: actions/upload-artifact@v4
         with:
           name: zarix-apk

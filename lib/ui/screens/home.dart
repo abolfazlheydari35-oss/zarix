@@ -3,7 +3,24 @@ import 'package:zarix_core/zarix_core.dart';
 
 import '../../app/state.dart';
 import '../../app/theme.dart';
+import '../widgets/price_line.dart';
 import '../widgets/widgets.dart';
+
+/// The three price lines, shared with the gold and coin screen.
+const goldLine = [
+  Instrument.gold18,
+  Instrument.gold24,
+  Instrument.mesghal,
+  Instrument.xau,
+];
+const coinLine = [
+  Instrument.coinEmami,
+  Instrument.coinBahar,
+  Instrument.coinHalf,
+  Instrument.coinQuarter,
+  Instrument.coinGram,
+];
+const currencyLine = [Instrument.usd, Instrument.eur, Instrument.tryLira];
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -14,25 +31,16 @@ class HomeScreen extends StatelessWidget {
     final c = ZarixColors.of(context);
     final times = app.market.quotes.values.map((q) => q.fetchedAt).toList()
       ..sort();
-    final changes = [
-      for (final q in app.market.quotes.values)
-        if (q.changePct != null) q.changePct!,
-    ];
-    final up = changes.where((v) => v > Dec.zero).length;
-    final down = changes.where((v) => v < Dec.zero).length;
 
     Widget action(IconData icon, String label, VoidCallback onTap) => Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 6),
           child: Column(
             children: [
-              CircleAvatar(
-                backgroundColor: c.gold.withValues(alpha: 0.14),
-                child: Icon(icon, color: c.gold, size: 20),
-              ),
+              Icon(icon, color: c.gold, size: 22),
               const SizedBox(height: 6),
               Text(
                 label,
@@ -49,39 +57,41 @@ class HomeScreen extends StatelessWidget {
       children: [
         const OfflineBanner(),
         Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
           child: Muted(
             times.isEmpty
                 ? (app.loading
                       ? 'در حال دریافت قیمت‌ها…'
                       : 'هنوز قیمتی دریافت نشده است')
-                : 'آخرین دریافت: ${jalaliDateTime(times.last)}'
-                      ' · افزایشی ${faDigits('$up')} · کاهشی ${faDigits('$down')}',
+                : 'آخرین دریافت: ${jalaliDateTime(times.last)}',
           ),
         ),
-        const PriceTile(Instrument.gold18, highlight: true),
-        const PriceTile(Instrument.coinEmami),
-        Row(
-          children: [
-            action(
-              Icons.currency_exchange,
-              'تبدیل ارز',
-              () => app.goTo(3, mode: 0),
-            ),
-            action(
-              Icons.scale_outlined,
-              'ارزش طلا',
-              () => app.goTo(3, mode: 2),
-            ),
-            action(Icons.toll_outlined, 'قیمت طلا', () => app.goTo(1)),
-            action(Icons.attach_money, 'نرخ ارز', () => app.goTo(2)),
-          ],
+        const PriceLine(title: 'طلا', instruments: goldLine, hero: true),
+        const PriceLine(title: 'سکه', instruments: coinLine),
+        const PriceLine(title: 'ارز', instruments: currencyLine),
+        Panel(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            children: [
+              action(
+                Icons.currency_exchange,
+                'تبدیل ارز',
+                () => app.goTo(3, mode: 0),
+              ),
+              action(
+                Icons.scale_outlined,
+                'ارزش طلا',
+                () => app.goTo(3, mode: 2),
+              ),
+              action(
+                Icons.diamond_outlined,
+                'زیورآلات',
+                () => app.goTo(3, mode: 5),
+              ),
+              action(Icons.show_chart, 'نمودار', () => app.goTo(4)),
+            ],
+          ),
         ),
-        const SizedBox(height: 10),
-        const PriceTile(Instrument.usd),
-        const PriceTile(Instrument.eur),
-        const PriceTile(Instrument.tryLira),
-        const PriceTile(Instrument.gold24),
         const Attribution(),
       ],
     );

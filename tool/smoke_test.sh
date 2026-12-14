@@ -16,6 +16,14 @@ dump() {
   adb shell cat /sdcard/ui.xml | grep -oE 'content-desc="[^"]+"' | head -60 || true
 }
 echo "--- first screen"; dump
+mkdir -p shots
+shot() { adb exec-out screencap -p > "shots/$1.png"; }
+shot home
+read -r W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr 'x' ' ')
+adb shell input swipe $((W * 8 / 10)) $((H * 27 / 100)) $((W * 2 / 10)) $((H * 27 / 100)) 250
+sleep 3
+shot home-swiped
+dump
 
 # Tap each tab at the position Android reports for it, and require the screen
 # to actually change. Tabs are labelled "... برگه N از ۶" by Flutter.
@@ -35,6 +43,7 @@ for tab in ۲ ۳ ۴ ۵ ۶ ۱; do
     exit 1
   fi
   previous=$current
+  shot "tab-$tab"
 done
 
 if adb logcat -d | grep -E "FATAL EXCEPTION|E/flutter|Unhandled Exception"; then
