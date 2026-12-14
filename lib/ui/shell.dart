@@ -106,12 +106,14 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           ],
         ),
         bottomNavigationBar: SafeArea(
+          top: false,
           child: Panel(
             margin: const EdgeInsets.fromLTRB(10, 4, 10, 8),
             padding: EdgeInsets.zero,
             child: MediaQuery.removePadding(
               context: context,
               removeBottom: true,
+              removeTop: true,
               child: NavigationBar(
                 selectedIndex: app.tab,
                 onDestinationSelected: app.goTo,
