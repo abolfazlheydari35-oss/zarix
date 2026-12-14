@@ -280,3 +280,12 @@ Rules:
 - Files changed: `packages/zarix_core/lib/src/decimal.dart`, `packages/zarix_core/test/run.dart`, and this project log.
 - **Verification:** Dart/Flutter test runner was not available in the current environment; tests, `dart analyze`, `flutter analyze`, widget tests, and APK build are **not run**. The fix is therefore marked implemented-but-unverified and remains in the active bug list.
 - **Next:** Run `dart run test/run.dart` from `packages/zarix_core` in a Dart-enabled environment; then run `dart analyze` and inspect/fix any failures before marking BUG-001 resolved and removing it from the active list.
+
+### 2026-12-14 — BUG-001 fractional precision regression coverage expanded
+- Re-inspected the current decimal parser and dependency-free core test runner.
+- Expanded the decimal arithmetic test with multi-digit fractions (3.7676, 367.456), exact addition/multiplication/division using those values, negative fractions, and very small values down to the supported 12th decimal place.
+- Expanded parser tests for Latin and Persian fractional inputs, including 3.7676, 367.456, ۳٫۷۶۷۶, ۰٫۰۰۰۰۰۰۰۰۱, and 0.000000000001. Added explicit coverage that 367,456 is interpreted as valid thousands grouping (367456), while 3,7676 is interpreted as a decimal (3.7676).
+- Files changed: packages/zarix_core/test/run.dart. The parser implementation in packages/zarix_core/lib/src/decimal.dart was not changed in this step.
+- Local Dart execution: NOT RUN because Dart/Flutter are unavailable in this environment. The repository workflow .github/workflows/build-apk.yml is configured for both push and workflow_dispatch; the latest push should trigger CI, which will be checked separately. No test result is claimed yet.
+- BUG-001 remains active as implemented-but-unverified until the core test job and analyzer pass.
+- Next: inspect the GitHub Actions run for commit 9687f14b681391cf4866187673bc4f931c2d5c84; if tests pass, reconcile the bug list and record verified resolution. If they fail, inspect logs and fix the failing cases.
