@@ -14,9 +14,9 @@
 ## 2. Product requirements (from the original project brief)
 
 ### Identity, language, and visual direction
-- Premium Dark Fintech aesthetic: deep charcoal/black surfaces, champagne-gold accents, warm-white text, restrained green/red market movement colors.
+- One consistent Premium Fintech visual identity across all themes. Dark Gold is the default palette: deep charcoal/black surfaces, champagne-gold accents, warm-white text, and restrained green/red market movement colors. The other four palettes recolor this same design system; they do not create different styles.
 - Clean cards, deliberate spacing, readable hierarchy, usable touch targets, responsive Android layouts, purposeful animation.
-- **Glassmorphism direction (user-confirmed):** The key/primary UI areas should have a frosted-glass appearance. Apply restrained translucent charcoal surfaces, subtle blur, fine low-contrast borders, and selective champagne-gold edge highlights. Prioritize the main dashboard price cards and prominent panels; use the effect consistently but do not put every control on a glass slab. Maintain strong text contrast, clear hierarchy, and legible charts/data. Avoid excessive gradients, bright glowing outlines, heavy blur, clutter, and generic template styling.
+- **Glassmorphism direction (user-confirmed refinement):** The key/primary UI areas should have a frosted-glass appearance. This specific user decision refines the original brief's generic warning against unnecessary glass effects: use glass deliberately on primary price cards and prominent panels, not indiscriminately on every control. Use restrained translucent surfaces, subtle blur, fine low-contrast borders, and palette-aware highlights. Maintain strong text contrast, clear hierarchy, and legible charts/data. Avoid excessive gradients, bright glowing outlines, heavy blur, clutter, and generic template styling.
 - Full RTL; Persian numerals and Jalali dates where appropriate; retain international market symbols such as USD, EUR, TRY, XAU, and 18K.
 - Vazirmatn is the preferred Persian typeface.
 
@@ -240,3 +240,14 @@ Rules:
 - Documentation only; no application source code, assets, or runtime behavior changed. No tests, builds, live API checks, or device checks were run.
 - Remaining limitation: this audit covered maintained project documentation and repository file inventory, not every implementation source file or the original prompt attachment in the user's chat history. Existing implementation still needs separate code-level review before UI work.
 - Next: use this consolidated specification as the sole active design requirement when inspecting and implementing the UI.
+
+
+### 2026-12-14 — Original brief cross-check
+- Rechecked the original uploaded ZARIX brief against the maintained repository documents after the user requested a contradiction-free specification.
+- Reconciled the original brief's general "avoid unnecessary glass effects" direction with the user's later, more specific request: frosted glass is intentionally used for primary cards/panels only, not every control.
+- Reconciled the original Premium Dark Fintech direction with the later five-theme decision: Dark Gold is the default; the other four are palette-only variants of the same visual system.
+- Reconciled the original generic "theme preference" requirement with exactly five approved palettes. The user-approved current specification takes precedence over older generic wording and provisional assistant examples.
+- The original brief allows multiple frameworks, but the inspected repository is already Flutter/Dart; the current project rule remains to preserve that working base unless a concrete technical reason for migration is demonstrated.
+- The original brief asks for a private GitHub repository, while the repository metadata currently reports public visibility. This is a real unresolved configuration mismatch; visibility was not changed in this audit. Ask/obtain explicit approval before changing repository access.
+- The original uploaded brief is a source attachment and was not modified. Its generic requirements are interpreted through the newer, more specific decisions in this file.
+- No application code/assets changed. No tests/builds/live API checks/device checks were run.
