@@ -11,7 +11,11 @@ enum Instrument {
   gold18(InstrumentKind.gold, '18K', 'طلای ۱۸ عیار', 'GOLD_18K_IRR'),
   gold24(InstrumentKind.gold, '24K', 'طلای ۲۴ عیار', 'GOLD_24K_IRR'),
   mesghal(
-      InstrumentKind.gold, 'MESGHAL', 'مثقال طلا (آبشده)', 'GOLD_MESGHAL_IRR'),
+    InstrumentKind.gold,
+    'MESGHAL',
+    'مثقال طلا (آبشده)',
+    'GOLD_MESGHAL_IRR',
+  ),
   xau(InstrumentKind.ounce, 'XAU', 'انس جهانی طلا', 'XAU_USD'),
   coinEmami(InstrumentKind.coin, 'EMAMI', 'سکه امامی', 'COIN_EMAMI_IRR'),
   coinBahar(InstrumentKind.coin, 'BAHAR', 'سکه بهار آزادی', 'COIN_BAHAR_IRR'),
@@ -29,12 +33,11 @@ enum Instrument {
   bool get pricedInUsd => kind == InstrumentKind.ounce;
 
   String get unitFa => switch (kind) {
-        InstrumentKind.currency => 'هر واحد',
-        InstrumentKind.coin => 'هر عدد',
-        InstrumentKind.ounce => 'هر انس تروا',
-        InstrumentKind.gold =>
-          this == Instrument.mesghal ? 'هر مثقال' : 'هر گرم',
-      };
+    InstrumentKind.currency => 'هر واحد',
+    InstrumentKind.coin => 'هر عدد',
+    InstrumentKind.ounce => 'هر انس تروا',
+    InstrumentKind.gold => this == Instrument.mesghal ? 'هر مثقال' : 'هر گرم',
+  };
 }
 
 class Quote {
@@ -63,32 +66,33 @@ class Quote {
   final bool needsReview;
 
   Quote copyWith({bool? fromCache, bool? needsReview}) => Quote(
-        instrument: instrument,
-        price: price,
-        changePct: changePct,
-        marketTime: marketTime,
-        fetchedAt: fetchedAt,
-        sourceId: sourceId,
-        providerStale: providerStale,
-        fromCache: fromCache ?? this.fromCache,
-        needsReview: needsReview ?? this.needsReview,
-      );
+    instrument: instrument,
+    price: price,
+    changePct: changePct,
+    marketTime: marketTime,
+    fetchedAt: fetchedAt,
+    sourceId: sourceId,
+    providerStale: providerStale,
+    fromCache: fromCache ?? this.fromCache,
+    needsReview: needsReview ?? this.needsReview,
+  );
 
   Map<String, Object?> toJson() => {
-        'instrument': instrument.name,
-        'price': price.toString(),
-        'changePct': changePct?.toString(),
-        'marketTime': marketTime.toIso8601String(),
-        'fetchedAt': fetchedAt.toIso8601String(),
-        'sourceId': sourceId,
-        'providerStale': providerStale,
-        'needsReview': needsReview,
-      };
+    'instrument': instrument.name,
+    'price': price.toString(),
+    'changePct': changePct?.toString(),
+    'marketTime': marketTime.toIso8601String(),
+    'fetchedAt': fetchedAt.toIso8601String(),
+    'sourceId': sourceId,
+    'providerStale': providerStale,
+    'needsReview': needsReview,
+  };
 
   static Quote? fromJson(Object? j) {
     if (j is! Map) return null;
-    final ins =
-        Instrument.values.where((e) => e.name == j['instrument']).firstOrNull;
+    final ins = Instrument.values
+        .where((e) => e.name == j['instrument'])
+        .firstOrNull;
     final price = Dec.tryParse('${j['price']}');
     final market = DateTime.tryParse('${j['marketTime']}');
     final fetched = DateTime.tryParse('${j['fetchedAt']}');
@@ -143,11 +147,16 @@ class MarketSnapshot {
   Quote? operator [](Instrument i) => quotes[i];
 }
 
-enum SourceState { ok, failed, notConfigured }
+enum SourceState { ok, failed }
 
 class DataSourceStatus {
-  const DataSourceStatus(this.id, this.name, this.state,
-      {this.count = 0, this.messageFa});
+  const DataSourceStatus(
+    this.id,
+    this.name,
+    this.state, {
+    this.count = 0,
+    this.messageFa,
+  });
   final String id;
   final String name;
   final SourceState state;

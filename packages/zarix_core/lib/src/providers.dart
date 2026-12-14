@@ -32,8 +32,6 @@ Future<String> httpsFetch(Uri url) async {
   }
 }
 
-class ProviderNotConfigured implements Exception {}
-
 abstract class MarketDataProvider {
   String get id;
   String get name;
@@ -57,7 +55,10 @@ class PriceValidator {
 /// Maps Iran Market `latest-toman.json` into [Quote]s.
 class MarketDataMapper {
   static List<Quote> fromIranMarket(
-      String body, DateTime now, String sourceId) {
+    String body,
+    DateTime now,
+    String sourceId,
+  ) {
     final root = jsonDecode(body);
     final data = root is Map ? root['data'] : null;
     final categories = data is Map ? data['categories'] : null;
@@ -94,17 +95,20 @@ class MarketDataMapper {
       price = price / size;
       if (!PriceValidator.isValid(price, time, now)) continue;
       final quality = m['quality'] is List ? m['quality'] as List : const [];
-      out.add(Quote(
-        instrument: ins,
-        price: price,
-        changePct:
-            Dec.tryParse(m['change_pct'] is num ? '${m['change_pct']}' : null),
-        marketTime: time.toUtc(),
-        fetchedAt: now,
-        sourceId: sourceId,
-        providerStale: m['stale'] == true,
-        needsReview: quality.contains('spike'),
-      ));
+      out.add(
+        Quote(
+          instrument: ins,
+          price: price,
+          changePct: Dec.tryParse(
+            m['change_pct'] is num ? '${m['change_pct']}' : null,
+          ),
+          marketTime: time.toUtc(),
+          fetchedAt: now,
+          sourceId: sourceId,
+          providerStale: m['stale'] == true,
+          needsReview: quality.contains('spike'),
+        ),
+      );
     }
     return out;
   }
@@ -127,20 +131,86 @@ class IranMarketProvider implements MarketDataProvider {
   @override
   Future<List<Quote>> fetch(DateTime now) async =>
       MarketDataMapper.fromIranMarket(
-          await fetcher(Uri.parse('$base/latest-toman.json')), now, id);
+        await fetcher(Uri.parse('$base/latest-toman.json')),
+        now,
+        id,
+      );
 }
 
-/// Primary source. Intentionally not implemented until a real response from
-/// https://nerkhara.com/api/v1/latest.json has been inspected: field names
-/// must not be guessed.
+/// Primary source: one bulk request to NerkhAra per refresh.
+/// Contract checked against a real response; see PROJECT_CONTEXT.md.
 class NerkhAraProvider implements MarketDataProvider {
+  NerkhAraProvider({this.fetcher = httpsFetch});
+  final Fetcher fetcher;
+
+  static const latest = 'https://nerkhara.com/api/v1/latest.json';
+
+  static const ids = {
+    Instrument.usd: 'usd',
+    Instrument.eur: 'eur',
+    Instrument.tryLira: 'try',
+    Instrument.gold18: 'gold-18k',
+    Instrument.gold24: 'gold-24k',
+    Instrument.mesghal: 'gold-mesghal',
+    Instrument.xau: 'xau',
+    Instrument.coinEmami: 'coin-emami',
+    Instrument.coinBahar: 'coin-bahar-azadi',
+    Instrument.coinHalf: 'coin-half',
+    Instrument.coinQuarter: 'coin-quarter',
+    Instrument.coinGram: 'coin-gram',
+  };
+
   @override
   String get id => 'nerkhara';
   @override
   String get name => 'NerkhAra';
   @override
   String get siteUrl => 'https://nerkhara.com';
+
   @override
-  Future<List<Quote>> fetch(DateTime now) =>
-      Future.error(ProviderNotConfigured());
+  Future<List<Quote>> fetch(DateTime now) async =>
+      parse(await fetcher(Uri.parse(latest)), now);
+
+  /// NerkhAra sends UTC times without a zone suffix.
+  static DateTime? parseUtc(Object? value) {
+    if (value is! String) return null;
+    final zoned = RegExp(r'(Z|[+-]\d\d:?\d\d)$').hasMatch(value);
+    return DateTime.tryParse(zoned ? value : '${value}Z')?.toUtc();
+  }
+
+  static List<Quote> parse(String body, DateTime now) {
+    final root = jsonDecode(body);
+    final items = root is Map ? root['items'] : null;
+    if (items is! List)
+      throw const FormatException('Unexpected JSON structure');
+    final byId = <String, Map>{
+      for (final item in items)
+        if (item is Map && item['id'] is String) item['id'] as String: item,
+    };
+    final out = <Quote>[];
+    for (final entry in ids.entries) {
+      final m = byId[entry.value];
+      if (m == null) continue;
+      final price = Dec.tryParse(m['price'] is num ? '${m['price']}' : null);
+      final time = parseUtc(m['updated_utc']);
+      // USDT is not USD, and no unit is ever inferred from the id.
+      final expectedUnit = entry.key.pricedInUsd ? 'USD' : 'IRT';
+      if (price == null || time == null || m['unit'] != expectedUnit) continue;
+      if (!PriceValidator.isValid(price, time, now)) continue;
+      out.add(
+        Quote(
+          instrument: entry.key,
+          price: price,
+          changePct: Dec.tryParse(
+            m['change_pct'] is num ? '${m['change_pct']}' : null,
+          ),
+          marketTime: time,
+          fetchedAt: now,
+          sourceId: 'nerkhara',
+          providerStale: root['stale'] == true || m['stale'] == true,
+        ),
+      );
+    }
+    return out;
+  }
 }

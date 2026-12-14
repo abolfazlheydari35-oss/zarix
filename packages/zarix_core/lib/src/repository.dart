@@ -56,8 +56,10 @@ class MarketDataRepository {
 
   Future<MarketSnapshot> refresh() async {
     final now = clock();
-    final results =
-        await Future.wait([_run(primary, now), _run(secondary, now)]);
+    final results = await Future.wait([
+      _run(primary, now),
+      _run(secondary, now),
+    ]);
     final first = results[0], second = results[1];
     final old = await cache.load();
     final out = <Instrument, Quote>{};
@@ -66,7 +68,8 @@ class MarketDataRepository {
       final a = first.quotes[ins], b = second.quotes[ins];
       final chosen = _select(a, b, now);
       if (chosen != null) {
-        final suspicious = a != null &&
+        final suspicious =
+            a != null &&
             b != null &&
             PriceValidator.differsTooMuch(a.price, b.price);
         out[ins] = suspicious ? chosen.copyWith(needsReview: true) : chosen;
@@ -90,21 +93,26 @@ class MarketDataRepository {
   }
 
   Future<({Map<Instrument, Quote> quotes, DataSourceStatus status})> _run(
-      MarketDataProvider p, DateTime now) async {
+    MarketDataProvider p,
+    DateTime now,
+  ) async {
     ({Map<Instrument, Quote> quotes, DataSourceStatus status}) fail(
-            SourceState s, String m) =>
-        (quotes: {}, status: DataSourceStatus(p.id, p.name, s, messageFa: m));
+      SourceState s,
+      String m,
+    ) => (quotes: {}, status: DataSourceStatus(p.id, p.name, s, messageFa: m));
     try {
       final list = await p.fetch(now);
       if (list.isEmpty)
         return fail(SourceState.failed, 'داده‌ی قابل استفاده‌ای دریافت نشد');
       return (
         quotes: {for (final q in list) q.instrument: q},
-        status:
-            DataSourceStatus(p.id, p.name, SourceState.ok, count: list.length),
+        status: DataSourceStatus(
+          p.id,
+          p.name,
+          SourceState.ok,
+          count: list.length,
+        ),
       );
-    } on ProviderNotConfigured {
-      return fail(SourceState.notConfigured, 'هنوز فعال نشده است');
     } on FormatException {
       return fail(SourceState.failed, 'پاسخ سرویس نامعتبر بود');
     } catch (_) {
