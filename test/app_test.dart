@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zarix/app/app.dart';
 import 'package:zarix/app/state.dart';
+import 'package:zarix/app/theme.dart';
 import 'package:zarix_core/zarix_core.dart';
 
 /// Test-only prices. Never shipped as live data.
@@ -69,6 +70,20 @@ void main() {
     for (var i = 0; i < 6; i++) {
       state.goTo(i);
       await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+    await finish(tester);
+  });
+
+  testWidgets('all five palettes apply and persist', (tester) async {
+    final state = await start(tester);
+    state.goTo(5);
+    await tester.pumpAndSettle();
+    expect(ZarixColors.all, hasLength(5));
+    for (final palette in ZarixColors.all) {
+      await state.setPalette(palette);
+      await tester.pumpAndSettle();
+      expect(await state.store.read('palette'), palette.id);
       expect(tester.takeException(), isNull);
     }
     await finish(tester);

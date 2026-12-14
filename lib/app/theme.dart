@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
+/// Five palettes over one design system: only colours differ between them.
 class ZarixColors extends ThemeExtension<ZarixColors> {
   const ZarixColors({
+    required this.id,
+    required this.nameFa,
+    required this.brightness,
     required this.background,
     required this.card,
     required this.border,
@@ -12,12 +16,19 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
     required this.down,
   });
 
+  final String id, nameFa;
+  final Brightness brightness;
+
+  /// [gold] is the accent; on Platinum it is silver.
   final Color background, card, border, gold, text, muted, up, down;
 
-  static const dark = ZarixColors(
+  static const darkGold = ZarixColors(
+    id: 'darkGold',
+    nameFa: 'طلایی تیره',
+    brightness: Brightness.dark,
     background: Color(0xFF0B0B0D),
-    card: Color(0xFF17171A),
-    border: Color(0xFF29272A),
+    card: Color(0xFF18171A),
+    border: Color(0xFF302D2D),
     gold: Color(0xFFD8BC8A),
     text: Color(0xFFF4EFE6),
     muted: Color(0xFF9C968D),
@@ -25,16 +36,66 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
     down: Color(0xFFDB7D74),
   );
 
-  static const light = ZarixColors(
-    background: Color(0xFFF6F3EC),
+  static const lightGold = ZarixColors(
+    id: 'lightGold',
+    nameFa: 'طلایی روشن',
+    brightness: Brightness.light,
+    background: Color(0xFFF6F2E9),
     card: Color(0xFFFFFFFF),
-    border: Color(0xFFE6DFD1),
+    border: Color(0xFFE4DAC6),
     gold: Color(0xFF80622B),
     text: Color(0xFF1C1B1A),
-    muted: Color(0xFF6E695F),
-    up: Color(0xFF237A4B),
-    down: Color(0xFFB0423A),
+    muted: Color(0xFF6B665C),
+    up: Color(0xFF1F7446),
+    down: Color(0xFFAB3D36),
   );
+
+  static const midnight = ZarixColors(
+    id: 'midnight',
+    nameFa: 'نیمه‌شب',
+    brightness: Brightness.dark,
+    background: Color(0xFF080F1F),
+    card: Color(0xFF111B31),
+    border: Color(0xFF233150),
+    gold: Color(0xFFD9C08F),
+    text: Color(0xFFEEF1F8),
+    muted: Color(0xFF93A0B8),
+    up: Color(0xFF6FC79C),
+    down: Color(0xFFE5857E),
+  );
+
+  static const emerald = ZarixColors(
+    id: 'emerald',
+    nameFa: 'زمرد',
+    brightness: Brightness.dark,
+    background: Color(0xFF05201A),
+    card: Color(0xFF0C2F27),
+    border: Color(0xFF1D473C),
+    gold: Color(0xFFE0BE7A),
+    text: Color(0xFFF1F3EA),
+    muted: Color(0xFF94ADA2),
+    up: Color(0xFF7FD6A4),
+    down: Color(0xFFEC8F84),
+  );
+
+  static const platinum = ZarixColors(
+    id: 'platinum',
+    nameFa: 'پلاتین',
+    brightness: Brightness.dark,
+    background: Color(0xFF121418),
+    card: Color(0xFF1D2025),
+    border: Color(0xFF353A42),
+    gold: Color(0xFFCDD3DC),
+    text: Color(0xFFF2F4F7),
+    muted: Color(0xFF99A0AA),
+    up: Color(0xFF75C39A),
+    down: Color(0xFFE0837C),
+  );
+
+  static const all = [darkGold, lightGold, midnight, emerald, platinum];
+
+  static ZarixColors byId(String? id) =>
+      all.firstWhere((p) => p.id == id, orElse: () => darkGold);
 
   static ZarixColors of(BuildContext context) =>
       Theme.of(context).extension<ZarixColors>()!;
@@ -47,7 +108,8 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
       t < 0.5 || other == null ? this : other;
 }
 
-ThemeData zarixTheme(ZarixColors c, Brightness brightness) {
+ThemeData zarixTheme(ZarixColors c) {
+  final brightness = c.brightness;
   final scheme = ColorScheme.fromSeed(seedColor: c.gold, brightness: brightness)
       .copyWith(
         primary: c.gold,
@@ -63,13 +125,15 @@ ThemeData zarixTheme(ZarixColors c, Brightness brightness) {
     useMaterial3: true,
     colorScheme: scheme,
     fontFamily: 'Vazirmatn',
-    scaffoldBackgroundColor: c.background,
+    // The shell paints the background so that frosted panels have a glow to blur.
+    scaffoldBackgroundColor: Colors.transparent,
+    canvasColor: c.background,
   );
   return base.copyWith(
     extensions: [c],
     dividerColor: c.border,
     appBarTheme: AppBarTheme(
-      backgroundColor: c.background,
+      backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       centerTitle: false,
     ),

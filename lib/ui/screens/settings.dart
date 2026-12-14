@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Page;
 import 'package:zarix_core/zarix_core.dart';
 
 import '../../app/state.dart';
+import '../../app/theme.dart';
 import '../widgets/widgets.dart';
 
 const appVersion = '1.0.0';
@@ -30,7 +31,17 @@ class SettingsScreen extends StatelessWidget {
         Panel(
           child: Column(
             children: [
-              toggle('پوسته تیره', app.dark, app.setDark),
+              const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Muted('رنگ‌بندی'),
+              ),
+              const SizedBox(height: 6),
+              Choices<ZarixColors>(
+                values: ZarixColors.all,
+                selected: app.palette,
+                label: (p) => p.nameFa,
+                onSelected: app.setPalette,
+              ),
               toggle(
                 'نمایش قیمت‌ها به ریال',
                 app.showRial,

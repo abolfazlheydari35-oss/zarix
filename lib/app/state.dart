@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zarix_core/zarix_core.dart';
 
+import 'theme.dart';
+
 class PrefsStore implements KeyValueStore {
   PrefsStore(this.prefs);
   final SharedPreferences prefs;
@@ -27,7 +29,7 @@ class AppState extends ChangeNotifier {
 
   MarketSnapshot market = MarketSnapshot.empty;
   bool loading = false;
-  bool dark = true;
+  ZarixColors palette = ZarixColors.darkGold;
   bool showRial = false;
   bool autoRefresh = true;
   int tab = 0;
@@ -36,7 +38,11 @@ class AppState extends ChangeNotifier {
   DateTime _lastAuto = DateTime.now();
 
   Future<void> init() async {
-    dark = await store.read('dark') != 'false';
+    final saved = await store.read('palette');
+    // Versions before the five palettes only stored a dark/light flag.
+    palette = saved == null && await store.read('dark') == 'false'
+        ? ZarixColors.lightGold
+        : ZarixColors.byId(saved);
     showRial = await store.read('rial') == 'true';
     autoRefresh = await store.read('auto') != 'false';
     market = await refresher.repository.cached();
@@ -98,7 +104,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setDark(bool v) => _set('dark', dark = v);
+  Future<void> setPalette(ZarixColors value) async {
+    palette = value;
+    notifyListeners();
+    await store.write('palette', value.id);
+  }
+
   Future<void> setRial(bool v) => _set('rial', showRial = v);
   Future<void> setAuto(bool v) => _set('auto', autoRefresh = v);
 

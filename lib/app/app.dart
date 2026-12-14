@@ -16,9 +16,8 @@ class ZarixApp extends StatelessWidget {
       builder: (context) => MaterialApp(
         title: 'ZARIX',
         debugShowCheckedModeBanner: false,
-        theme: zarixTheme(ZarixColors.light, Brightness.light),
-        darkTheme: zarixTheme(ZarixColors.dark, Brightness.dark),
-        themeMode: AppScope.of(context).dark ? ThemeMode.dark : ThemeMode.light,
+        theme: zarixTheme(AppScope.of(context).palette),
+        themeAnimationDuration: const Duration(milliseconds: 250),
         locale: const Locale('fa'),
         supportedLocales: const [Locale('fa')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,

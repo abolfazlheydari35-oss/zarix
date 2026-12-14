@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/state.dart';
 import '../app/theme.dart';
 import 'screens/calculator.dart';
+import 'widgets/widgets.dart';
 import 'screens/charts.dart';
 import 'screens/home.dart';
 import 'screens/markets.dart';
@@ -59,68 +60,78 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final c = ZarixColors.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _titles[app.tab],
-          style: TextStyle(
-            color: app.tab == 0 ? c.gold : c.text,
-            fontWeight: FontWeight.w700,
-            letterSpacing: app.tab == 0 ? 4 : 0,
+    return Backdrop(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            _titles[app.tab],
+            style: TextStyle(
+              color: app.tab == 0 ? c.gold : c.text,
+              fontWeight: FontWeight.w700,
+              letterSpacing: app.tab == 0 ? 4 : 0,
+            ),
           ),
+          actions: [
+            IconButton(
+              tooltip: 'به‌روزرسانی',
+              onPressed: app.loading
+                  ? null
+                  : () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      final message = await app.refresh();
+                      if (message != null) {
+                        messenger.showSnackBar(
+                          SnackBar(content: Text(message)),
+                        );
+                      }
+                    },
+              icon: app.loading
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh_rounded),
+            ),
+          ],
         ),
-        actions: [
-          IconButton(
-            tooltip: 'به‌روزرسانی',
-            onPressed: app.loading
-                ? null
-                : () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    final message = await app.refresh();
-                    if (message != null) {
-                      messenger.showSnackBar(SnackBar(content: Text(message)));
-                    }
-                  },
-            icon: app.loading
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
-      body: IndexedStack(
-        index: app.tab,
-        children: const [
-          HomeScreen(),
-          GoldScreen(),
-          CurrenciesScreen(),
-          CalculatorScreen(),
-          ChartsScreen(),
-          SettingsScreen(),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: app.tab,
-        onDestinationSelected: app.goTo,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'خانه'),
-          NavigationDestination(
-            icon: Icon(Icons.toll_outlined),
-            label: 'طلا و سکه',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.currency_exchange),
-            label: 'ارزها',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calculate_outlined),
-            label: 'حسابگر',
-          ),
-          NavigationDestination(icon: Icon(Icons.show_chart), label: 'نمودار'),
-          NavigationDestination(icon: Icon(Icons.tune), label: 'تنظیمات'),
-        ],
+        body: IndexedStack(
+          index: app.tab,
+          children: const [
+            HomeScreen(),
+            GoldScreen(),
+            CurrenciesScreen(),
+            CalculatorScreen(),
+            ChartsScreen(),
+            SettingsScreen(),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: app.tab,
+          onDestinationSelected: app.goTo,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              label: 'خانه',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.toll_outlined),
+              label: 'طلا و سکه',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.currency_exchange),
+              label: 'ارزها',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.calculate_outlined),
+              label: 'حسابگر',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.show_chart),
+              label: 'نمودار',
+            ),
+            NavigationDestination(icon: Icon(Icons.tune), label: 'تنظیمات'),
+          ],
+        ),
       ),
     );
   }

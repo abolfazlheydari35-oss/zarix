@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zarix_core/zarix_core.dart';
@@ -5,6 +7,8 @@ import 'package:zarix_core/zarix_core.dart';
 import '../../app/state.dart';
 import '../../app/theme.dart';
 
+/// Card surface. Highlighted panels are frosted glass; the rest stay solid so
+/// that scrolling stays smooth.
 class Panel extends StatelessWidget {
   const Panel({
     super.key,
@@ -19,21 +23,62 @@ class Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ZarixColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: c.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(
-            color: highlight ? c.gold.withValues(alpha: 0.55) : c.border,
+    final radius = BorderRadius.circular(18);
+    Widget surface = Material(
+      color: highlight ? c.card.withValues(alpha: 0.58) : c.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: highlight ? c.gold.withValues(alpha: 0.42) : c.border,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: const EdgeInsets.all(16), child: child),
+      ),
+    );
+    if (highlight) {
+      surface = ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: surface,
+        ),
+      );
+    }
+    return Padding(padding: const EdgeInsets.only(bottom: 10), child: surface);
+  }
+}
+
+/// Static palette-tinted light behind the whole app.
+class Backdrop extends StatelessWidget {
+  const Backdrop({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ZarixColors.of(context);
+    Widget glow(Alignment center, double strength, Widget inner) =>
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: center,
+              radius: 0.9,
+              colors: [
+                c.gold.withValues(alpha: strength),
+                c.gold.withValues(alpha: 0),
+              ],
+            ),
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(padding: const EdgeInsets.all(16), child: child),
-        ),
+          child: inner,
+        );
+    return ColoredBox(
+      color: c.background,
+      child: glow(
+        const Alignment(0.9, -0.7),
+        0.20,
+        glow(const Alignment(-1, 0.55), 0.10, child),
       ),
     );
   }
