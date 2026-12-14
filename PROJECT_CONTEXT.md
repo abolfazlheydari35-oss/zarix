@@ -212,8 +212,8 @@ General market-data rules:
 - GitHub Actions workflow is configured to run core tests, optional live checks, Flutter analysis/tests, and debug/release APK builds.
 
 ### Explicitly incomplete or requiring verification
-1. **NerkhAra API is reachable and its schema/IDs are now documented, but the app provider is not implemented.** Official documentation and the live index were inspected; GitHub Actions run #27 successfully fetched the bulk JSON and docs and uploaded a sample artifact. However, `NerkhAraProvider.fetch()` still throws `ProviderNotConfigured`, and the same run's live-check output explicitly reported `NerkhAra: notConfigured (0)`. The actual response has not yet been parsed by a Dart provider or covered by provider-mapping tests. The old code comment's prerequisite (inspect a real response) has now been met; implementation and tests are the next task.
-2. **Live market reliability is not yet proven.** Run #27's live-check output showed Iran Market (TGJU) returning 12 quotes, including TRY and all 12 current ZARIX instruments, but most local quote timestamps were already delayed at that run; XAU was current. This is a dated observation, not a guarantee of current availability. NerkhAra's HTTP endpoint was reachable, but its items have not yet been mapped/validated by app code.
+1. **NerkhAra API is reachable and its schema/IDs are now documented, but the app provider is not implemented.** Official documentation and the live index were inspected; GitHub Actions runs #27 and #28 successfully fetched the bulk JSON and docs and uploaded sample artifacts. However, `NerkhAraProvider.fetch()` still throws `ProviderNotConfigured`, and the same run's live-check output explicitly reported `NerkhAra: notConfigured (0)`. The actual response has not yet been parsed by a Dart provider or covered by provider-mapping tests. The old code comment's prerequisite (inspect a real response) has now been met; implementation and tests are the next task. The latest run #28 (ID `49205954727`) reconfirmed `NerkhAra: notConfigured (0)` and `Iran Market (TGJU): ok (12)`.
+2. **Live market reliability is not yet proven.** Run #28's live-check output (same result as #27) showed Iran Market (TGJU) returning 12 quotes, including TRY and all 12 current ZARIX instruments, but most local quote timestamps were already delayed at that run; XAU was current. This is a dated observation, not a guarantee of current availability. NerkhAra's HTTP endpoint was reachable, but its items have not yet been mapped/validated by app code.
 3. **History is daily-close data and cache refresh is incomplete.** The current repository reads Iran Market daily closes only; it has no intraday history. `HistoryRepository` memoizes each instrument indefinitely and chart pull-to-refresh only refreshes current quotes, not history. Do not imply charts are live or intraday. Availability varies by instrument.
 4. **Visual/runtime verification remains necessary.** The approved specification calls for five palettes and frosted-glass primary cards/panels, but the current theme code exposes only a dark/light toggle and `Panel` uses opaque card surfaces without blur. Reading UI code does not establish device appearance or responsive behavior.
 5. **Build/test state is unknown until CI or local commands are run.** The existence of a workflow is not evidence that a build passed. Check the latest workflow run and artifacts before reporting success.
@@ -240,7 +240,7 @@ General market-data rules:
 
 ## 6. Current priority order
 
-1. Fix the current `flutter analyze` failure (BUG-006) and rerun CI; do not attempt to claim an APK until analysis, tests, and both builds complete.
+1. Fix the current `flutter analyze` failure (BUG-006), reproduced again in CI run #28, and rerun CI; do not attempt to claim an APK until analysis, tests, and both builds complete.
 2. Implement `NerkhAraProvider` from the verified bulk response contract in Section 2; add a real captured fixture and complete mapping/validation tests for the 12 target IDs.
 3. Verify NerkhAra-to-Iran-Market fallback, per-quote provenance, stale handling, disagreement flags, and current live coverage.
 4. Fix and test history cache invalidation/refresh and historical unit validation (BUG-003 and BUG-005).
@@ -324,7 +324,7 @@ General market-data rules:
 ### BUG-006 — Flutter analyzer rejects converter swap assignment
 - **Status:** Confirmed by GitHub Actions run #27; open.
 - **Affected area:** `lib/ui/screens/calculator.dart:166`.
-- **Evidence:** Run #27 (`49197244215`) failed `flutter analyze --no-fatal-infos` with two `pattern_assignment_not_local_variable` errors at line 166, columns 46 and 52. The expression assigns a record pattern to the State fields `from` and `to`; Dart only permits that pattern assignment for local variables.
+- **Evidence:** Runs #27 (`49197244215`) and #28 (`49205954727`) failed `flutter analyze --no-fatal-infos` with two `pattern_assignment_not_local_variable` errors at line 166, columns 46 and 52. The expression assigns a record pattern to the State fields `from` and `to`; Dart only permits that pattern assignment for local variables.
 - **Required fix:** Replace the record-pattern assignment with a normal `setState(() { final temp = from; from = to; to = temp; })` block (or another analyzer-approved equivalent). Re-run analyzer and all relevant tests; verify the converter swap still works.
 
 ### BUG-007 — Approved five-palette / frosted-glass design is not implemented
@@ -395,3 +395,14 @@ General market-data rules:
 - Updated this file only: added the verified NerkhAra API contract and safe Dart integration instructions; corrected implementation status and priorities; reconciled BUG-003/004/005 with source/CI evidence; added BUG-006 for the analyzer failure and BUG-007 for the unimplemented approved visual design.
 - Local Dart/Flutter commands, new provider tests, live Dart NerkhAra parsing, device tests, and APK builds in this documentation session: **not run**. No source implementation was attempted.
 - Remaining work: fix BUG-006; implement and test the NerkhAra provider against a real captured fixture; verify fallback and history behavior; address BUG-003/005 and BUG-007; rerun CI and verify a release artifact before claiming APK readiness.
+
+
+### 2026-12-14 08:00 (+03:30) — Claude build handoff completed; latest CI rechecked
+- Re-read `AGENTS.md`, the complete `PROJECT_CONTEXT.md`, and `README.md`; re-inspected the current repository tree and the core provider/repository/model/history/calculator code, app state/theme, calculator and chart screens, widget tests, workflow, Android setup script, and pubspecs.
+- Rechecked latest GitHub Actions run #28 (`49205954727`, commit `7873f0ddcff32a4257c64ad892a38926934324e7`). Android setup, dependency install, core tests, live-check step, NerkhAra sample download, and sample artifact upload succeeded. Live check still reports NerkhAra `notConfigured (0)` and Iran Market `ok (12)`. Analyzer failed with two `pattern_assignment_not_local_variable` errors at `lib/ui/screens/calculator.dart:166`; Flutter tests and debug/release APK builds were skipped. No APK artifact was created. Artifact `api-samples` ID `16714651292` was produced.
+- Added `CLAUDE_HANDOFF.md` as an actionable execution brief covering product scope, all six screens and calculator modes, approved five themes/glass design, NerkhAra mapping and validation contract, provider fallback, bug priorities, security/signing constraints, full verification commands, and release APK acceptance. It explicitly instructs Claude to continue beyond the first analyzer fix and not claim unverified success.
+- Updated `AGENTS.md` to direct full build/delivery tasks to the new handoff, while preserving `PROJECT_CONTEXT.md` as the authoritative specification/log/bug tracker. Updated `README.md` to link the handoff and correct the APK signing description. Updated this project context with the latest #28 CI evidence.
+- Files changed: `CLAUDE_HANDOFF.md` (new), `AGENTS.md`, `README.md`, `PROJECT_CONTEXT.md`. No application source code changed.
+- No Dart/Flutter commands, new tests, live Dart NerkhAra parsing, Android device checks, APK builds, or APK signature checks were run in this documentation session. The CI outcomes above are from the actual GitHub Actions log.
+- Security reminder: the keystore Base64 was previously exposed in chat; treat it as compromised for public release and rotate only with explicit approval because changing it can break update installation. Repository visibility was not changed.
+- Next: Claude should fix BUG-006 first, then execute the complete phased checklist in `CLAUDE_HANDOFF.md`, updating the bug list and log as it verifies each item.

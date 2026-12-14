@@ -38,3 +38,9 @@ When starting a new session, read the log first and continue from the latest ver
 - When a bug is fixed **and verified**, remove it from the active list and append a dated resolution record to the historical log in `PROJECT_CONTEXT.md`, including changed files and exact test/build results. If implemented but not verified, keep it listed as fixed-but-unverified.
 - Never leave resolved bugs in the active list, and never erase their historical resolution record. Do not mark an issue resolved just because code was edited.
 - Before ending each session, reconcile the active list against the work actually completed and append the required session log entry.
+
+
+## Claude execution handoff
+- When the user asks to finish/build/deliver ZARIX, read `CLAUDE_HANDOFF.md` after reading this file and the complete `PROJECT_CONTEXT.md`.
+- Treat `CLAUDE_HANDOFF.md` as the actionable execution checklist; `PROJECT_CONTEXT.md` remains the authoritative product specification, verified architecture, chronological record, and active bug tracker.
+- Do not stop at a plan or the first build fix: continue through implementation, tests, UI completion, and verified release APK unless a genuine approval-dependent blocker remains.
