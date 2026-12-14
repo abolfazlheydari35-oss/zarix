@@ -74,6 +74,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk "ZARIX-${GITHUB_REF_NAME}.apk"
-          gh release create "$GITHUB_REF_NAME" "ZARIX-${GITHUB_REF_NAME}.apk" \
-            --title "ZARIX ${GITHUB_REF_NAME}" \
-            --notes "Release APK. Installed and launched on an Android emulator in CI; not yet tested on a physical phone."
+          # A release made in the GitHub web page already exists: attach to it.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "ZARIX-${GITHUB_REF_NAME}.apk" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "ZARIX-${GITHUB_REF_NAME}.apk" \
+              --title "ZARIX ${GITHUB_REF_NAME}" \
+              --notes "Release APK. Installed and launched on an Android emulator in CI; not yet tested on a physical phone."
+          fi

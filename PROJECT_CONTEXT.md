@@ -392,3 +392,11 @@ General market-data rules:
 ### 2026-12-14 08:31 (+03:30) — Claude (session 01AyXgZM4FfZXEmPVEqjbqrQ): pre-change note
 - User asked for the final APK to be built and delivered, and allowed use of the configured signing secrets (identity unchanged).
 - About to change CI only: verify APK signature/permissions, install and launch the release APK on an emulator, and publish it as a GitHub Release for `v*` tags. Risk: emulator steps can be slow or flaky; a failure blocks the release.
+
+### 2026-12-14 08:57 (+03:30) — Claude (session 01AyXgZM4FfZXEmPVEqjbqrQ): result of the release pre-change note
+- **Changed:** `.github/workflows/build-apk.yml` (APK verification, emulator smoke test, release on `v*` tags), new `tool/smoke_test.sh`, `PROGRESS.md`.
+- **Verified in CI run 49218281621:** release APK `ir.zarix.zarix` 1.0.0 (versionCode 1), signed with certificate SHA-256 `9144492d…c299` (configured secrets, unchanged), permissions include INTERNET; installed and launched on an API 34 x86_64 emulator; all six tabs opened with live NerkhAra prices; no fatal or Flutter errors logged; reinstalling the same APK was accepted.
+- **Note:** run 49216300728 passed although its taps never changed tabs; the test now requires the screen to change.
+- **Error:** pushing tag `v1.0.0` from the editing session was refused (HTTP 403), so no GitHub Release exists yet. Publishing a release named `v1.0.0` in the GitHub web page will attach the APK.
+- **Not run:** physical phone, update-install between two different builds (BUG-002), calculator interaction on a device, visual and scrolling check (BUG-007), chart pull-to-refresh (BUG-003).
+- **Next:** user installs on a phone and reports problems.
