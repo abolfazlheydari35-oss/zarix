@@ -221,11 +221,12 @@ Rules:
 > **This section is deliberately separate from product requirements, architecture notes, and the general development log.** It is the live list of bugs that still need work. Remove an item from this active list as soon as its fix is implemented and verified. Keep a brief dated record of the fix and its verification in Section 7 so the history is preserved without leaving resolved bugs in the active list.
 
 ### BUG-001 — Decimal comma is misread as a thousands separator
-- **Status:** Open — reported by the latest external code review; not independently reproduced in this session.
+- **Status:** Fix implemented — verification pending. The parser and regression tests were updated, but Dart tests could not be executed in this environment.
 - **Affected area:** `packages/zarix_core/lib/src/decimal.dart` and every calculator input parsed through `Dec.tryParse`.
 - **Reported behavior:** A value such as `3,5` may be parsed as `35` instead of `3.5`. The review also reports that `3/5`, a decimal notation used by some Persian users/keyboards, is rejected. This can materially distort weight, making-fee, and seller-profit calculations.
-- **Required investigation/fix:** Inspect the parser and existing locale/separator tests. Treat comma as a thousands separator only when grouping is valid (three-digit groups); support slash as a decimal separator if it can be done without ambiguity. Preserve valid existing Persian/Arabic digit and grouping behavior.
-- **Acceptance checks:** Add regression tests for `3,5`, `۳,۵`, `3/5`, `۳/۵`, valid grouped thousands, malformed grouping, and ordinary dot decimals. Confirm financial calculations receive the intended numeric value.
+- **Implementation:** A lone comma is now treated as a decimal separator unless it forms valid three-digit thousands grouping; valid comma grouping is removed before parsing. A single slash is accepted as a decimal separator only when no other decimal/grouping separator is present. Persian/Arabic digits, Arabic decimal/grouping marks, whitespace grouping, dot decimals, and scientific notation remain supported by the parser.
+- **Regression tests added:** `3,5`, `۳,۵`, `3/5`, `۳/۵`, valid grouped thousands, grouped thousands with dot decimals, whitespace grouping, malformed grouping, ambiguous mixed separators, and ordinary invalid input.
+- **Acceptance checks:** Added to `packages/zarix_core/test/run.dart`. Must run the core test runner and confirm the financial calculator parses the expected values before removing this item from the active list.
 
 ### BUG-002 — New debug APK may not install as an update over the previous APK
 - **Status:** Open — reported by the latest external code review; signing configuration not independently inspected in this session.
@@ -271,3 +272,11 @@ Rules:
 - Files changed: `PROJECT_CONTEXT.md`, `AGENTS.md`. No application source code changed.
 - Tests, `flutter analyze`, widget tests, live API checks, device checks, and APK builds: **not run**. This was a documentation-only update.
 - Next: inspect and reproduce BUG-001 first, add parser regression tests, then address chart refresh and history-unit validation.
+
+### 2026-12-14 — BUG-001 parser fix implemented; verification pending
+- Inspected `packages/zarix_core/lib/src/decimal.dart` and the dependency-free core test runner `packages/zarix_core/test/run.dart`.
+- Updated `Dec.tryParse`: a lone comma is decimal unless it forms valid three-digit thousands grouping; valid grouped commas are removed. A single slash is accepted as a decimal separator only when unambiguous. Existing Persian/Arabic digit handling and Arabic decimal/grouping marks are retained.
+- Added regression cases for Latin/Persian comma decimals, Latin/Persian slash decimals, grouped thousands, dot decimals, whitespace grouping, malformed grouping, and mixed/invalid separators.
+- Files changed: `packages/zarix_core/lib/src/decimal.dart`, `packages/zarix_core/test/run.dart`, and this project log.
+- **Verification:** Dart/Flutter test runner was not available in the current environment; tests, `dart analyze`, `flutter analyze`, widget tests, and APK build are **not run**. The fix is therefore marked implemented-but-unverified and remains in the active bug list.
+- **Next:** Run `dart run test/run.dart` from `packages/zarix_core` in a Dart-enabled environment; then run `dart analyze` and inspect/fix any failures before marking BUG-001 resolved and removing it from the active list.
