@@ -39,13 +39,13 @@ class _PriceLineState extends State<PriceLine> {
   Widget build(BuildContext context) {
     final c = ZarixColors.of(context);
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final height = (widget.hero ? 200.0 : 176.0) * scale.clamp(1.0, 1.6);
+    final height = (widget.hero ? 164.0 : 144.0) * scale.clamp(1.0, 1.6);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
             child: Row(
               children: [
                 Expanded(
@@ -57,6 +57,9 @@ class _PriceLineState extends State<PriceLine> {
                     ),
                   ),
                 ),
+                Row(
+                  textDirection: TextDirection.ltr,
+                  children: [
                 for (var i = 0; i < widget.instruments.length; i++)
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
@@ -70,6 +73,8 @@ class _PriceLineState extends State<PriceLine> {
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -120,13 +125,13 @@ class _PriceCard extends StatelessWidget {
       highlight: hero,
       frosted: hero,
       margin: EdgeInsets.zero,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              InstrumentIcon(instrument, size: 36),
+              InstrumentIcon(instrument, size: 32),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -158,7 +163,7 @@ class _PriceCard extends StatelessWidget {
           Muted(
             q == null ? 'داده در دسترس نیست' : '$unit · ${instrument.unitFa}',
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           QuoteMeta(q),
         ],
       ),

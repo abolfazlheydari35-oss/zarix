@@ -57,7 +57,7 @@ class HomeScreen extends StatelessWidget {
       children: [
         const OfflineBanner(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
           child: Muted(
             times.isEmpty
                 ? (app.loading

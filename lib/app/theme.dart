@@ -179,7 +179,7 @@ ThemeData zarixTheme(ZarixColors c) {
       backgroundColor: Colors.transparent,
       elevation: 0,
       indicatorColor: c.gold.withValues(alpha: 0.18),
-      height: 68,
+      height: 60,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
           fontFamily: 'Vazirmatn',
