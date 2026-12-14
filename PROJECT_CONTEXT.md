@@ -205,3 +205,9 @@ Rules:
 - User wants coin prices presented with a visual of each coin's own recognizable/original design, rather than generic identical coin icons. Plan individual visual assets/cards for each supported coin type (Emami, full Bahar Azadi where applicable, half, quarter, and gram coin), matching the correct real coin design and clearly pairing the image with its name, verified price, unit, source, and update time. Do not invent coin artwork or imply a generic illustration is an authentic coin. Verify the correct design/reference for each coin before adding assets; use properly sourced/licensed imagery or create clearly labeled original illustrations based on verified references.
 - These are product/design requirements only. No UI source code or assets were changed in this session; no tests, builds, live API checks, or device checks were run.
 - Next: inspect the existing theme/state and market-card components; propose/implement a theme system and motion guidelines, then add verified individual coin visuals without changing price-data logic.
+
+
+### Theme clarification — one consistent design system, palette-only variants
+- Clarification from the user: all themes must retain exactly the same overall visual style, layout language, glassmorphism treatment, component shapes, typography hierarchy, spacing, and animation behavior. "Multiple themes" means **color palettes only**, not different design styles or UI layouts.
+- Build one shared design system and let users switch between coordinated color schemes (for example charcoal/champagne, light neutral/gold, and midnight/navy). Theme changes may alter background/surface/text/accent/status/chart colors and contrast treatments as needed, but must not redesign components or change the app's visual identity.
+- All themes should preserve the same frosted-glass character and consistent component styling; adapt glass tint/border/shadow colors to the selected palette while keeping content readable.
