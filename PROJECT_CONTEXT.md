@@ -229,11 +229,11 @@ Rules:
 - **Acceptance checks:** Added to `packages/zarix_core/test/run.dart`. Must run the core test runner and confirm the financial calculator parses the expected values before removing this item from the active list.
 
 ### BUG-002 — New debug APK may not install as an update over the previous APK
-- **Status:** Open — reported by the latest external code review; signing configuration not independently inspected in this session.
+- **Status:** Fix implemented — verification pending. The workflow now supplies the four GitHub Actions secrets to Android setup, and both debug and release APKs are configured to use the same persistent upload key. A successful CI build and install-over-update test are still required.
 - **Affected area:** `.github/workflows/build-apk.yml` and Android signing configuration.
 - **Reported behavior:** GitHub Actions may generate a different debug signing key on each fresh runner. An APK signed with a different key cannot update an already installed APK with the same application ID; users may have to uninstall the old app and lose local app data/settings.
-- **Required investigation/fix:** Inspect actual workflow signing behavior. Configure a stable signing identity for distributable builds using a user-approved keystore stored securely in GitHub Secrets. Never commit keystore files or passwords. Do not silently change application ID or signing identity.
-- **Acceptance checks:** Build two APKs from separate workflow runs using the same signing identity; verify the second installs as an update over the first and preserves app data. Document debug versus release signing behavior.
+- **Implementation:** `tool/setup_android.sh` now requires the four signing secrets, decodes the keystore into the ephemeral GitHub runner temp directory, writes a permission-restricted `android/key.properties`, and configures the same signing identity for both debug and release build types. `.github/workflows/build-apk.yml` passes `ZARIX_KEYSTORE_BASE64`, `ZARIX_KEYSTORE_PASSWORD`, `ZARIX_KEY_ALIAS`, and `ZARIX_KEY_PASSWORD` into that setup step. The keystore and properties file are generated only on the runner and are not committed. Do not silently change application ID or signing identity.
+- **Acceptance checks:** Confirm the workflow succeeds with the configured secrets; verify debug and release APK signatures use the configured certificate; build two APKs from separate workflow runs and verify the second installs as an update over the first while preserving app data. No signing/build/update verification has been completed yet.
 
 ### BUG-003 — Chart history does not refresh during the app session
 - **Status:** Open — reported by the latest external code review; not independently reproduced in this session.
@@ -289,3 +289,15 @@ Rules:
 - Local Dart execution: NOT RUN because Dart/Flutter are unavailable in this environment. The repository workflow .github/workflows/build-apk.yml is configured for both push and workflow_dispatch; the latest push should trigger CI, which will be checked separately. No test result is claimed yet.
 - BUG-001 remains active as implemented-but-unverified until the core test job and analyzer pass.
 - Next: inspect the GitHub Actions run for commit 9687f14b681391cf4866187673bc4f931c2d5c84; if tests pass, reconcile the bug list and record verified resolution. If they fail, inspect logs and fix the failing cases.
+
+
+### 2026-12-14 — BUG-002 stable Android signing configured; verification pending
+- Inspected the current GitHub Actions workflow and generated Android setup script.
+- Updated `tool/setup_android.sh` to require all four signing secrets, decode the keystore into the ephemeral runner temp directory, write a restricted temporary `android/key.properties`, and configure both debug and release build types to use the same stable signing identity. Supports the generated Kotlin or Groovy Gradle app file.
+- Updated `.github/workflows/build-apk.yml` to pass the four named GitHub Actions secrets to the Android setup step: `ZARIX_KEYSTORE_BASE64`, `ZARIX_KEYSTORE_PASSWORD`, `ZARIX_KEY_ALIAS`, and `ZARIX_KEY_PASSWORD`.
+- Files changed: `tool/setup_android.sh`, `.github/workflows/build-apk.yml`, and this project log.
+- The keystore and temporary signing properties are generated on the GitHub runner; neither is added to the repository.
+- No local Flutter/Dart runtime is available here, so no local script execution, Gradle build, APK signature inspection, Android install/update test, or data-preservation test was run. CI outcome must be checked before calling this verified.
+- Security note: the user pasted the Base64-encoded keystore content into the chat. Although the keystore is password-protected, treat this signing identity as exposed and rotate it before a production/public release. The user explicitly chose to continue with the existing key for this setup.
+- BUG-002 remains active as implemented-but-unverified.
+- Next: inspect the workflow run triggered by these commits, fix any Gradle/secret errors, then test installing a later APK over the earlier APK without uninstalling.
