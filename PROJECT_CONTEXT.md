@@ -20,6 +20,14 @@
 - Full RTL; Persian numerals and Jalali dates where appropriate; retain international market symbols such as USD, EUR, TRY, XAU, and 18K.
 - Vazirmatn is the preferred Persian typeface.
 
+### Themes, motion, and coin visuals — current approved requirements
+- Use exactly **five selectable color palettes**: **Dark Gold** (default; charcoal and champagne gold), **Light Gold** (ivory/cream, white and gold), **Midnight** (deep navy and soft gold), **Emerald** (deep emerald and warm gold), and **Platinum** (graphite and silver/platinum).
+- All five palettes use one identical design system. Theme selection changes colors only; it must not change page layouts, component designs, typography, spacing, shapes, glass treatment, or animation behavior.
+- Keep the same restrained frosted-glass treatment across all five palettes. Apply it mainly to important price cards and prominent panels, not indiscriminately to every control. Adjust glass tint, borders, surfaces, text, accents, chart colors, navigation, and positive/negative market indicators to each palette while preserving contrast.
+- Use professional, smooth, purposeful, lightweight animations for navigation, card/chart updates, theme transitions, and calculator feedback. Motion must not delay tasks, obscure financial values, or reduce performance; respect reduced-motion preferences where practical.
+- Give each supported coin type its own distinct visual based on a verified reference for that coin. Do not use one generic coin image for all types or imply an invented illustration is an authentic coin. Pair each image with the correct instrument name and verified price/source/update metadata. Confirm asset licensing/source before use.
+
+
 ### Main application sections
 1. Home
 2. Gold and Coins
@@ -199,55 +207,11 @@ Rules:
 - Next: inspect the latest GitHub Actions run and verify real market API responses before changing provider code.
 
 
-### 2026-12-14 — Themes, professional motion, and illustrated coin cards requested
-- User wants exactly five selectable color palettes. The five current palettes are defined in the latest "Theme count clarified" requirement below. Earlier three-theme suggestions are superseded and must not be used or retained as active options. Theme changes update colors only; the single design system remains unchanged.
-- User also wants professional animations throughout key interactions. Use purposeful, polished motion for navigation/transitions, card and chart updates, theme switching, and calculator feedback. Keep animations smooth, restrained, consistent, and performant; respect reduced-motion/accessibility preferences where practical. Avoid decorative motion that delays tasks or makes financial figures hard to read.
-- User wants coin prices presented with a visual of each coin's own recognizable/original design, rather than generic identical coin icons. Plan individual visual assets/cards for each supported coin type (Emami, full Bahar Azadi where applicable, half, quarter, and gram coin), matching the correct real coin design and clearly pairing the image with its name, verified price, unit, source, and update time. Do not invent coin artwork or imply a generic illustration is an authentic coin. Verify the correct design/reference for each coin before adding assets; use properly sourced/licensed imagery or create clearly labeled original illustrations based on verified references.
-- These are product/design requirements only. No UI source code or assets were changed in this session; no tests, builds, live API checks, or device checks were run.
-- Next: inspect the existing theme/state and market-card components; propose/implement a theme system and motion guidelines, then add verified individual coin visuals without changing price-data logic.
-
-
-### Theme clarification — one consistent design system, palette-only variants
-- Clarification from the user: all themes retain exactly the same overall visual style, layout language, glassmorphism treatment, component shapes, typography hierarchy, spacing, and animation behavior. "Themes" means **color palettes only**, not different design styles or UI layouts.
-- Use one shared design system. Theme changes may alter coordinated background/surface/text/accent/status/chart colors, but must not redesign components or change the app's visual identity.
-- All themes preserve the same frosted-glass character and component styling; adapt glass tint/border/shadow colors to the selected palette while keeping content readable.
-- The three palette examples originally mentioned in this clarification were provisional and are superseded by the definitive five-palette list below.
-
-
-### Five approved color palettes — current and authoritative
-1. **Dark Gold:** charcoal/near-black with champagne gold.
-2. **Light Gold:** ivory/cream and white with gold.
-3. **Midnight:** deep navy with soft gold.
-4. **Emerald:** deep emerald green with warm gold.
-5. **Platinum:** graphite with silver/platinum accents.
-- These are the only five theme choices currently approved. Do not add a sixth or present earlier provisional theme sets as active options.
-- Exact color values may be tuned during visual implementation, but the palette identities and count remain five unless the user explicitly revises them.
-- Apply palette tokens consistently to backgrounds, frosted-glass surfaces, text, borders, accents, positive/negative indicators, charts, and navigation. Preserve accessibility and contrast.
-
-
-### 2026-12-14 — User clarification: later changes replace earlier requirements
-- User explicitly clarified that when they give a new instruction changing a previous requirement, update the active specification by replacing/removing the superseded requirement, rather than accumulating contradictory old and new options.
-- Applied here: removed the earlier three-theme palette examples as active requirements. The active requirement is exactly five palettes, listed in "Theme count clarified" above. Do not offer the old three as an additional set or preserve them as active alternatives.
-- General rule: maintain one authoritative current requirement per decision. When a user revises it, edit the old requirement/log summary to mark it superseded and update the current specification. Preserve historical audit information only where needed, clearly labeled as superseded; never let historical notes conflict with the current active spec.
-- No application code/assets changed. No tests/builds run.
-
-
-### 2026-12-14 — Documentation consistency audit and cleanup
-- Re-read the complete current `PROJECT_CONTEXT.md`, `AGENTS.md`, and `README.md`; inspected the repository file tree to identify the maintained project documents.
-- Found historical theme notes that repeated provisional three-theme examples after the user had explicitly finalized five palettes. Reworded the historical entry as superseded and consolidated the active rules into one authoritative theme-system section.
-- Current design decisions now state: exactly five palettes (Dark Gold, Light Gold, Midnight, Emerald, Platinum); all share one fixed layout/component/typography/spacing/animation system; only colors change; frosted-glass treatment remains consistent; Dark Gold is the default unless the user changes it.
-- Kept professional restrained animations and individual verified coin visuals as active requirements. No coin design is to be presented as authentic without a verified reference.
-- Documentation only; no application source code, assets, or runtime behavior changed. No tests, builds, live API checks, or device checks were run.
-- Remaining limitation: this audit covered maintained project documentation and repository file inventory, not every implementation source file or the original prompt attachment in the user's chat history. Existing implementation still needs separate code-level review before UI work.
-- Next: use this consolidated specification as the sole active design requirement when inspecting and implementing the UI.
-
-
-### 2026-12-14 — Original brief cross-check
-- Rechecked the original uploaded ZARIX brief against the maintained repository documents after the user requested a contradiction-free specification.
-- Reconciled the original brief's general "avoid unnecessary glass effects" direction with the user's later, more specific request: frosted glass is intentionally used for primary cards/panels only, not every control.
-- Reconciled the original Premium Dark Fintech direction with the later five-theme decision: Dark Gold is the default; the other four are palette-only variants of the same visual system.
-- Reconciled the original generic "theme preference" requirement with exactly five approved palettes. The user-approved current specification takes precedence over older generic wording and provisional assistant examples.
-- The original brief allows multiple frameworks, but the inspected repository is already Flutter/Dart; the current project rule remains to preserve that working base unless a concrete technical reason for migration is demonstrated.
-- The original brief asks for a private GitHub repository, while the repository metadata currently reports public visibility. This is a real unresolved configuration mismatch; visibility was not changed in this audit. Ask/obtain explicit approval before changing repository access.
-- The original uploaded brief is a source attachment and was not modified. Its generic requirements are interpreted through the newer, more specific decisions in this file.
-- No application code/assets changed. No tests/builds/live API checks/device checks were run.
+### 2026-12-14 — Design requirements refined and documentation reconciled
+- User finalized exactly five color palettes: Dark Gold (default), Light Gold, Midnight, Emerald, and Platinum. All share one design system; only colors change. Earlier provisional theme suggestions and duplicate clarification sections were removed from the active specification and from this log to prevent conflicting instructions.
+- User confirmed restrained frosted glass for primary cards/panels. This specifically refines the original brief's general caution against unnecessary glass effects; do not apply glass indiscriminately to every control.
+- User requires professional, purposeful, performant animations and distinct coin visuals based on verified references.
+- Cross-checked the original uploaded brief, README, AGENTS.md, and PROJECT_CONTEXT.md. Kept the original product/market-data/calculator/build requirements, and recorded that the repository is currently public although the original brief requests private visibility. No visibility change was made.
+- Updated README with a concise summary of current approved design requirements. Updated AGENTS.md with the rule that newer user corrections replace older active requirements.
+- Documentation only: no application source code or assets changed. No tests, builds, live API checks, or device checks were run.
+- Next: use the current requirements in Sections 1–2 as authoritative; inspect existing theme/state and coin-card UI before implementing.
