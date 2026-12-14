@@ -9,10 +9,16 @@ class Dec implements Comparable<Dec> {
 
   factory Dec.fromInt(int i) => Dec._(BigInt.from(i) * _one);
 
-  /// Accepts Latin, Persian and Arabic digits plus thousands separators.
-  /// Returns null for anything that is not a plain number.
+  /// Accepts Latin, Persian and Arabic digits, decimal separators, and
+  /// correctly grouped thousands separators.
+  ///
+  /// A comma is treated as a thousands separator only when every group after
+  /// it contains exactly three digits. Otherwise, a single comma is treated
+  /// as a decimal separator. A single slash is also accepted as a decimal
+  /// separator for common Persian numeric input (for example: ۳/۵).
   static Dec? tryParse(String? input) {
     if (input == null) return null;
+
     final b = StringBuffer();
     for (final r in input.trim().runes) {
       if (r >= 0x06F0 && r <= 0x06F9) {
@@ -21,12 +27,48 @@ class Dec implements Comparable<Dec> {
         b.writeCharCode(r - 0x0660 + 48);
       } else if (r == 0x066B) {
         b.write('.');
-      } else if (r != 0x066C && r != 0x2C && r != 0x20) {
+      } else if (r == 0x066C) {
+        b.write(',');
+      } else {
         b.writeCharCode(r);
       }
     }
+
+    var normalized = b.toString().replaceAll(RegExp(r'\s+'), '');
+    if (normalized.isEmpty) return null;
+
+    // Slash is supported only as an unambiguous, single decimal separator.
+    if (normalized.contains('/')) {
+      if (normalized.split('/').length != 2 ||
+          normalized.contains('.') ||
+          normalized.contains(',')) {
+        return null;
+      }
+      normalized = normalized.replaceFirst('/', '.');
+    }
+
+    final hasComma = normalized.contains(',');
+    if (hasComma) {
+      final commaCount = ','.allMatches(normalized).length;
+      final validGroupedInteger = RegExp(
+        r'^[+-]?\d{1,3}(?:,\d{3})+(?:[eE][+-]?\d{1,2})?$',
+      ).hasMatch(normalized);
+      final validGroupedWithDotDecimal = RegExp(
+        r'^[+-]?\d{1,3}(?:,\d{3})+\.\d*(?:[eE][+-]?\d{1,2})?$',
+      ).hasMatch(normalized);
+
+      if (validGroupedInteger || validGroupedWithDotDecimal) {
+        normalized = normalized.replaceAll(',', '');
+      } else if (commaCount == 1 && !normalized.contains('.')) {
+        // A lone comma that is not valid thousands grouping means decimal.
+        normalized = normalized.replaceFirst(',', '.');
+      } else {
+        return null;
+      }
+    }
+
     final m = RegExp(r'^([+-])?(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d{1,2}))?$')
-        .firstMatch(b.toString());
+        .firstMatch(normalized);
     if (m == null) return null;
     final intPart = m[2] ?? '';
     final frac = m[3] ?? '';
