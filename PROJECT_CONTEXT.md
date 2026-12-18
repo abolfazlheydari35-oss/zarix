@@ -253,9 +253,103 @@ General market-data rules:
 14. **Maintain the change/error log below.** Every AI session that edits or attempts to edit the repository must append an entry stating what it inspected, files changed, behavior changed, commands/tests/builds actually run, exact errors/failures, unresolved issues, and the next recommended task. If no code was changed, say so. Never erase earlier entries; append new dated entries.
 15. If a new AI cannot continue safely because context is missing, it must inspect the repository and this log first, then ask only for genuinely unavailable user decisions.
 
-## 6. Next-version edit queue — cleared
+## 6. Next-version edit queue
 
-All previously documented next-version edit instructions have been retired after implementation. This section is intentionally empty until the user supplies new changes. Do not treat historical log entries or resolved implementation briefs as pending work. Continue to track only genuinely unresolved issues in Section 8.
+The following requests are the active implementation brief for the next version. Implement them in the existing Flutter application; do not replace Flutter or redesign unrelated features. Inspect the current widgets, navigation, carousel/state management, and theme system before editing. Preserve existing business logic, price calculations, API behavior, and app data unless a requirement below explicitly changes the UI.
+
+### EDIT-001 — Home layout, centered and larger cards, and carousel behavior
+
+**Purpose:** Make the Home screen feel like the primary, visually dominant destination, with a balanced centered layout and a smooth, continuous card carousel.
+
+**Requirements:**
+- On the Home screen, align the cards centrally and symmetrically. Remove the current visual impression that cards are shifted, leaning, or biased toward one side. Keep card edges, spacing, and perspective visually balanced.
+- Increase the size of the Home cards so their content is easier to see and the cards feel more substantial. Use the available screen space intelligently; avoid clipping, crowding, or making the layout unusable on smaller devices.
+- Make the Home destination/section visually prominent and centrally emphasized compared with the other navigation destinations. It should be clearly the primary item and appear larger/more prominent than the others, while keeping navigation usable and consistent.
+- When a user swipes between carousel cards/slides, animate the incoming card's opacity from 0% to 100% as it enters and becomes the active/center card. The outgoing/inactive card should transition smoothly rather than appearing abruptly. Coordinate opacity with the existing slide/scale/position animation so the transition feels fluid and intentional; avoid flicker, flashing, or unnecessary delays.
+- Make the carousel circular/infinite: after the last card, the next swipe continues to the first card; swiping backward from the first card goes to the last. The transition must feel continuous, as if rotating around a 360-degree loop, without a visible hard stop or awkward jump. Do not duplicate visible cards or break their order/state.
+- Keep gestures responsive and prevent animation work from causing dropped frames.
+
+**Acceptance criteria:**
+- Home cards appear centered, straight, balanced, and noticeably larger than before.
+- The Home destination is the most prominent/centrally emphasized navigation item.
+- On every swipe, the entering card fades smoothly from fully transparent (opacity 0) to fully visible (opacity 1).
+- Forward and backward swipes wrap seamlessly at both ends of the carousel.
+- Verify on narrow and wide screen sizes and test repeated fast swipes in both directions.
+
+### EDIT-002 — Upgrade basic-looking controls and UI
+
+**Purpose:** Replace the current basic/generic-looking options and UI elements with a more polished, modern, premium, and visually sophisticated interface.
+
+**Requirements:**
+- Review the app's visible options, controls, selectors, buttons, navigation elements, and related UI components that currently look basic or default.
+- Redesign them to feel intentionally crafted and consistent with ZARIX's existing visual identity and approved theme system. Improve hierarchy, spacing, shapes, typography, icon treatment, feedback states, and subtle visual depth where appropriate.
+- Use refined interaction states and tasteful transitions; avoid excessive decoration, clutter, or effects that reduce readability or performance.
+- Apply the improvements consistently across the relevant app screens and all five existing themes. Do not introduce a new theme or change the established theme palettes as part of this edit.
+- Do not replace functional controls with decorative elements: all existing actions and accessibility/usability must continue to work.
+
+**Acceptance criteria:** The affected controls no longer look like uncustomized/basic default widgets; they look cohesive, premium, and deliberate in every theme, while all interactions remain functional.
+
+### EDIT-003 — Remove the unwanted circular element under Home gold cards
+
+**Purpose:** Remove the visual element that appears as a circle beneath/under the gold cards on the Home screen and currently looks like a bug.
+
+**Requirements:**
+- Locate and completely remove that unwanted circular decoration/indicator beneath the Home gold cards.
+- Check whether it is generated by a decorative widget, page indicator, animation, or layout artifact; remove the actual source rather than merely hiding it with an overlay.
+- Do not remove any meaningful gold-card content or a control that is required elsewhere.
+
+**Acceptance criteria:** The unwanted circle is no longer visible under the Home gold cards in any theme or supported screen size.
+
+### EDIT-004 — Improve rendering smoothness and target 120 FPS where supported
+
+**Purpose:** Address the perceived sluggishness and make scrolling, swiping, and transitions feel as smooth as the device allows.
+
+**Requirements:**
+- Profile the current Flutter UI and identify avoidable frame drops, expensive rebuilds, oversized effects, unnecessary animation work, and other causes of sluggishness before applying optimizations.
+- Set animation/rendering behavior to target up to 120 FPS on devices and displays that support a 120 Hz refresh rate. Respect the device's actual supported refresh rates and platform constraints; do not force an unsupported rate or claim that every device will run at 120 FPS.
+- Where the platform/device supports it, request or allow the appropriate high-refresh-rate mode using a supported Android/Flutter approach. Ensure the app remains correct on 60 Hz and other refresh-rate devices.
+- Optimize carousel transitions, opacity/transform effects, scrolling, and frequently rebuilt Home widgets. Avoid expensive blur/shader effects or repeated work on every frame where they are not necessary.
+- Do not sacrifice visual quality or break animations simply to improve benchmark numbers.
+
+**Acceptance criteria:**
+- On a compatible 120 Hz device, the app can render animations at up to 120 FPS when system conditions permit.
+- On 60 Hz devices, behavior remains smooth and stable at the supported refresh rate.
+- Verify using Flutter performance tooling/profile mode and, if available, a real device; report measured results and any device/platform limitations. Do not report 120 FPS as verified without measurement.
+
+### EDIT-005 — Show price-source attribution only once, discreetly in Settings
+
+**Purpose:** Remove repeated price-source names/attribution from the normal app UI while retaining a single discreet disclosure in Settings.
+
+**Requirements:**
+- Remove price-source/provider names, labels, links, attribution text, and source badges from all normal app screens, cards, charts, and other user-facing price displays.
+- Keep the source/provider information in exactly one place: a small, unobtrusive text entry in Settings.
+- The Settings entry should be discreet and visually secondary, not a prominent card or repeated label. It may list the relevant source/provider name(s) once in that location.
+- Do not remove or alter the underlying data-provider integration, API requests, attribution obligations, or internal diagnostics. This is a presentation change only; preserve any legally or contractually required attribution in the permitted Settings location where applicable.
+- Search the entire UI codebase for visible source/provider labels to ensure none remain elsewhere.
+
+**Acceptance criteria:** No price-source names or source links appear anywhere in ordinary app screens; the source information is shown once, discreetly, in Settings.
+
+### EDIT-006 — Remove the Alerts and Tips sections
+
+**Purpose:** Simplify the app by removing the Alerts and Tips content areas that the user does not want.
+
+**Requirements:**
+- Remove the Alerts/هشدارها and Tips/نکته‌ها sections and their cards, headings, empty states, navigation entries, and related UI from the app.
+- Remove any related placeholder or uncertain/unverified warning copy that belongs to these sections.
+- Do not remove essential system errors, data-fetch failure feedback, security notices, or important operational messages needed to explain a real failure. The request is to remove the user-facing Alerts and Tips features/sections, not to make the app hide genuine errors.
+- Clean up unused UI-only widgets/state after removal, but do not delete unrelated data or business logic.
+
+**Acceptance criteria:** There are no Alerts or Tips sections, cards, headings, or navigation destinations left in the app; genuine essential error feedback still works.
+
+---
+
+**Implementation and reporting rules for this edit queue:**
+- Implement each edit in the existing Flutter project and keep the changes scoped to the requirements above.
+- Before implementation, inspect the current code and identify the exact widgets/files involved; do not guess component names.
+- After implementation, run relevant tests, static analysis, and an Android build where the environment permits. Test the carousel boundaries, repeated swipes, theme consistency, and responsive layouts.
+- Update the active bug list in Section 8: remove only issues that are fully fixed and verified; add newly discovered unresolved issues immediately.
+- Append a dated entry to Section 7 describing what changed, files/components touched, tests/builds actually run, their exact outcomes, and remaining issues. Never claim a test, device check, or FPS result that was not actually performed.
+- Treat this section as the current source of truth for next-version edits. If the user later changes a requirement, replace the earlier conflicting instruction instead of accumulating contradictory versions.
 
 ## 7. AI change, error, and build log
 
