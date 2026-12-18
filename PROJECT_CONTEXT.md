@@ -39,51 +39,9 @@
 - Use professional, smooth, purposeful, lightweight animations only where they improve feedback or orientation. Avoid continuous decorative motion, bouncing, excessive transitions, and animations that delay interaction or obscure prices. Respect reduced-motion preferences where practical.
 - Coin/currency/gold imagery and UI decoration must not imply unsupported financial claims or fabricate price data.
 
-### Next-version implementation brief — UI/UX redesign, visual assets, and performance
+### Next-version scope — reset
 
-This is the authoritative scope for the next release. It supersedes any older visual suggestions that conflict with the user's latest feedback. It is a design/implementation requirement, not evidence that the work is already complete.
-
-#### A. Design goal
-Deliver a premium, minimal, spacious Persian financial app. The next version must look deliberately art-directed rather than like default Flutter widgets assembled into a dashboard. The result should be attractive at first glance but calm during everyday use. Beauty must come from proportion, typography, spacing, hierarchy, material quality, and carefully selected imagery—not from adding more cards or effects.
-
-#### B. Screen layout and information architecture
-1. **Home:** Keep the brand/header compact. Show update time and source in a quiet metadata line. Use one dominant featured gold price panel. Under it, show only a few important secondary quotes in a tidy grid or compact rows. Group no more than a few quick actions in one visually distinct area. Do not repeat the same quote in multiple places. Keep enough breathing room around every group.
-2. **Gold and coins:** Separate gold instruments from coin instruments with clear section titles and generous spacing. Gold rows/cards use the approved gold symbol/image. Every supported coin uses its own verified coin image. Keep name, price, unit, movement, and update information in a stable predictable order. Use compact rows for secondary instruments rather than making every item a giant card.
-3. **Currencies:** Use a clean, consistent currency list. Each currency item has its correct small flag in the same corner/position, currency name/code, price, and restrained movement metadata. Keep conversion actions discoverable without repeating a large shortcut beside every currency.
-4. **Calculator:** Present one task at a time with a clear mode selector and a calm form hierarchy. Inputs must be easy to tap and read. Keep units beside their fields, group related fields, and show the final result as the primary output. Put detailed calculation breakdowns in a secondary section that can be expanded when needed. Do not stack many blurred panels or place every mode and field on one crowded screen.
-5. **Charts:** Give the chart enough uncluttered space to be readable. Keep instrument selection, time range, and key values in a clear order. Use only real supported history. Avoid decorative chart effects that compete with the data.
-6. **Settings:** Group settings by purpose (appearance, display/number format, refresh/data, and about/help). Keep theme selection understandable and show all six approved palettes without changing the layout between themes.
-7. **Navigation:** Preserve the six product destinations (Home, Gold & Coins, Currencies, Calculator, Charts, Settings). Arrange them consistently with readable labels and touch targets. Do not cram labels/icons together or make the selected state oversized enough to distort the bar.
-
-#### C. Visual asset requirements
-- Currency flags: one correct, optimized asset per currency; consistent small size, shape, placement, and rendering. Include Iran for both IRR and IRT. The Euro uses the EU flag.
-- Coins: one distinct, verified-reference image for every supported coin type (Emami, Bahar Azadi, half, quarter, and gram coin). Each must be visually distinguishable and must not falsely present an invented illustration as a genuine coin.
-- Gold: a refined gold-specific symbol/image for gold gram, mesghal, and XAU-related presentation, chosen so users do not confuse gold with a coin or currency.
-- Use bundled/local assets where practical, preserve crisp rendering on high-density screens, document asset provenance/licensing, and provide sensible fallbacks if an asset is missing. Do not let an image failure hide the instrument name or price.
-
-#### D. Performance and responsiveness — mandatory
-- The user reported that the installed app feels slow. Treat this as a real user-observed performance defect, but do **not** assume animation is the cause without measurement.
-- Profile the app on a real Android device in profile/release mode and identify the actual bottleneck before optimizing. Inspect startup time, screen navigation, scrolling, rebuild frequency, image decoding/loading, memory use, network refresh behavior, and frame rendering.
-- Specifically inspect the cost of BackdropFilter/blur, large shadows, repeated opacity/clipping layers, unnecessary animations, nested scrollables, oversized images, and rebuilding large widget trees. The current UI's blur usage must be measured, not blindly increased.
-- Avoid expensive blur on long scrolling lists. Prefer a small number of carefully chosen glass panels; use precomposed/translucent surfaces where live blur is not worth its cost. Cache and size images appropriately.
-- Keep expensive parsing/calculation and image preparation off the UI thread when warranted. Avoid blocking the main isolate with synchronous work. Debounce input-driven work where appropriate and prevent unnecessary repeated network requests.
-- Use lazy list/grid construction for long market lists, stable widget keys where needed, and narrowly scoped state updates so a small quote change does not rebuild the whole screen.
-- Keep animations short and purposeful, and avoid animating large blurred surfaces unnecessarily. Interactions must remain responsive while prices refresh.
-- Acceptance target: smooth, stable scrolling and navigation on a typical supported Android device, with no obvious stutter, frozen frames, or delayed taps. Use Flutter DevTools/performance traces and record measured findings; do not claim a performance fix based only on visual code inspection.
-- Test both the default Dark Gold palette and at least one contrasting palette, and check small and large Android screen sizes. Verify text contrast, touch targets, RTL alignment, image loading, and scrolling after the redesign.
-
-#### E. Five themes — unchanged behavior
-- Keep exactly Dark Gold (default), Light Gold, Midnight, Emerald, and Platinum.
-- All five themes use the exact same screen layouts, component structure, typography, spacing, image placement, glass treatment, and motion behavior. Only palette colors change.
-- Check every theme for contrast and legibility. Do not create a separate visual style for any theme.
-
-#### F. Scope protection and delivery rules
-- This release is primarily a UI/UX and performance redesign. Preserve the existing Flutter/Dart architecture, market-data logic, API integrations, calculations, history behavior, user preferences, and working features unless a verified defect requires a focused correction.
-- Do not replace real data with sample values in the production app. Mock data may be used only in clearly identified design previews/tests.
-- Do not introduce a new framework, paid service, mandatory backend, or large dependency for visual effects without explaining the reason and obtaining approval.
-- Build and run the actual Android app after each meaningful UI milestone. Capture real device screenshots for Home, Gold & Coins, Currencies, Calculator, Charts, and Settings in Dark Gold, then inspect at least one alternate theme.
-- A UI task is not complete because code compiles. It is complete only after the actual screen has been visually reviewed and the user-facing layout meets the requirements above.
-- Before implementation, inspect the current widgets/theme/assets and write a short pre-change note. After implementation, record exact changed files, profiling evidence, tests, build results, device/screenshot checks, and remaining defects in the project log.
+The previous version's implementation/edit brief has been retired because those requested changes have been carried out. No new next-version edits are currently specified. Add only the user's new, explicit requests here when provided; do not reapply the retired brief. The current app behavior, architecture, verified implementation status, and unresolved items remain documented in their respective sections below.
 
 ### Main application sections
 1. Home
@@ -295,16 +253,9 @@ General market-data rules:
 14. **Maintain the change/error log below.** Every AI session that edits or attempts to edit the repository must append an entry stating what it inspected, files changed, behavior changed, commands/tests/builds actually run, exact errors/failures, unresolved issues, and the next recommended task. If no code was changed, say so. Never erase earlier entries; append new dated entries.
 15. If a new AI cannot continue safely because context is missing, it must inspect the repository and this log first, then ask only for genuinely unavailable user decisions.
 
-## 6. Current priority order
+## 6. Next-version edit queue — cleared
 
-1. Next-release UI/UX redesign using the authoritative minimal Luxury Glass specification in Section 2. Start with Home, obtain real device screenshots, and get visual approval before applying the same design system to the other screens.
-2. Diagnose and fix the reported slowness using profile/release-mode performance traces on a real Android device. Measure blur, rebuilds, image loading, scrolling, navigation, startup, and network behavior; do not guess the cause.
-3. Add the correct currency flags, distinct verified coin images, and a gold-specific symbol/image with provenance/licensing notes and optimized local assets.
-4. Complete device verification for chart pull-to-refresh (BUG-003) and install-over-update with the stable signing identity (BUG-002).
-5. Audit all six calculator modes and all six screens against the original brief; verify RTL, accessibility, responsive layouts, and all five palettes.
-6. Re-run core tests, Flutter tests/analyze, live provider checks, and debug/release APK builds after code changes. Record exact outcomes.
-7. Review privacy, repository visibility, permissions, and secret exposure before public/production distribution.
-8. Produce and verify the next release APK; inspect actual installed screens and report any remaining limitations.
+All previously documented next-version edit instructions have been retired after implementation. This section is intentionally empty until the user supplies new changes. Do not treat historical log entries or resolved implementation briefs as pending work. Continue to track only genuinely unresolved issues in Section 8.
 
 ## 7. AI change, error, and build log
 
