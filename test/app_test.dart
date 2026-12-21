@@ -150,8 +150,8 @@ void main() {
     await tester.tap(find.text('طلای ۱۸ عیار'));
     await tester.pumpAndSettle();
     expect(find.byType(InstrumentScreen), findsOneWidget);
-    // The test history is empty, so the chart explains why it has no data.
-    expect(find.textContaining('داده‌ی تاریخی'), findsOneWidget);
+    // The test history is empty, so the chart offers a retry instead of a plot.
+    expect(find.text('تلاش دوباره'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pageBack();
     await tester.pumpAndSettle();
