@@ -16,6 +16,7 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
     required this.down,
     required this.glow,
     required this.glow2,
+    this.palette,
   });
 
   final String id, nameFa;
@@ -24,8 +25,41 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
   /// [gold] is the accent; on Platinum it is silver.
   final Color background, card, border, gold, text, muted, up, down;
 
-  /// Coloured light behind the glass and in its reflections.
+  /// Coloured light used in card highlights.
   final Color glow, glow2;
+
+  /// Set on the view used outside cards: the real palette, whose [card] colour
+  /// the cards use while everything else stays on the fixed base layer.
+  final ZarixColors? palette;
+
+  /// The one base colour under every section, identical in every theme.
+  static const baseColor = Color(0xFF0B0B0D);
+  static const _baseText = Color(0xFFF4EFE6);
+  static const _baseMuted = Color(0xFF9C968D);
+  static const _baseGold = Color(0xFFD8BC8A);
+  static const _baseBorder = Color(0x26FFFFFF);
+
+  /// The palette that cards are painted with.
+  ZarixColors get surface => palette ?? this;
+
+  /// Colours for text, icons and controls placed directly on the base layer.
+  /// They never change with the theme; only cards follow the palette.
+  ZarixColors onBase() => ZarixColors(
+    id: id,
+    nameFa: nameFa,
+    brightness: Brightness.dark,
+    background: baseColor,
+    card: card,
+    border: _baseBorder,
+    gold: _baseGold,
+    text: _baseText,
+    muted: _baseMuted,
+    up: darkGold.up,
+    down: darkGold.down,
+    glow: glow,
+    glow2: glow2,
+    palette: this,
+  );
 
   static const darkGold = ZarixColors(
     id: 'darkGold',
@@ -146,64 +180,148 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
       t < 0.5 || other == null ? this : other;
 }
 
-ThemeData zarixTheme(ZarixColors c) {
-  final brightness = c.brightness;
-  final scheme = ColorScheme.fromSeed(seedColor: c.gold, brightness: brightness)
-      .copyWith(
-        primary: c.gold,
-        onPrimary: c.background,
-        secondaryContainer: c.gold.withValues(alpha: 0.18),
-        onSecondaryContainer: c.gold,
-        surface: c.background,
-        onSurface: c.text,
-        onSurfaceVariant: c.muted,
-        outline: c.border,
+/// Theme for everything that sits on the fixed base layer.
+ThemeData zarixTheme(ZarixColors palette) => _build(palette.onBase());
+
+/// The same theme re-coloured for the inside of a card.
+ThemeData onCardTheme(ThemeData t, ZarixColors p) {
+  final scheme = t.colorScheme.copyWith(
+    brightness: p.brightness,
+    primary: p.gold,
+    onPrimary: p.card,
+    secondaryContainer: p.gold.withValues(alpha: 0.18),
+    onSecondaryContainer: p.gold,
+    onSurface: p.text,
+    onSurfaceVariant: p.muted,
+    outline: p.border,
+  );
+  return t.copyWith(
+    colorScheme: scheme,
+    textTheme: t.textTheme.apply(bodyColor: p.text, displayColor: p.text),
+    iconTheme: IconThemeData(color: p.text),
+    dividerColor: p.border,
+    extensions: [p],
+    inputDecorationTheme: _inputs(p),
+    switchTheme: _switches(p),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: p.gold),
+    filledButtonTheme: _filled(p),
+    outlinedButtonTheme: _outlined(p),
+    textButtonTheme: _text(p),
+  );
+}
+
+FilledButtonThemeData _filled(ZarixColors c) => FilledButtonThemeData(
+  style: FilledButton.styleFrom(
+    backgroundColor: c.gold,
+    foregroundColor: c.brightness == Brightness.dark ? c.background : c.card,
+    minimumSize: const Size.fromHeight(50),
+    shape: const StadiumBorder(),
+    textStyle: const TextStyle(
+      fontFamily: 'Vazirmatn',
+      fontWeight: FontWeight.w700,
+    ),
+  ),
+);
+
+OutlinedButtonThemeData _outlined(ZarixColors c) => OutlinedButtonThemeData(
+  style: OutlinedButton.styleFrom(
+    foregroundColor: c.gold,
+    minimumSize: const Size.fromHeight(48),
+    shape: const StadiumBorder(),
+    side: BorderSide(color: c.gold.withValues(alpha: 0.55)),
+    textStyle: const TextStyle(fontFamily: 'Vazirmatn'),
+  ),
+);
+
+TextButtonThemeData _text(ZarixColors c) => TextButtonThemeData(
+  style: TextButton.styleFrom(
+    foregroundColor: c.gold,
+    shape: const StadiumBorder(),
+  ),
+);
+
+InputDecorationTheme _inputs(ZarixColors c) {
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: color, width: width),
       );
+  return InputDecorationTheme(
+    filled: true,
+    fillColor: c.text.withValues(alpha: 0.06),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    labelStyle: TextStyle(color: c.muted),
+    floatingLabelStyle: TextStyle(color: c.gold),
+    helperStyle: TextStyle(color: c.muted),
+    enabledBorder: border(c.text.withValues(alpha: 0.12)),
+    focusedBorder: border(c.gold, 1.5),
+    errorBorder: border(c.down),
+    focusedErrorBorder: border(c.down, 1.5),
+  );
+}
+
+SwitchThemeData _switches(ZarixColors c) => SwitchThemeData(
+  thumbColor: WidgetStateProperty.resolveWith(
+    (s) => s.contains(WidgetState.selected) ? c.gold : c.muted,
+  ),
+  trackColor: WidgetStateProperty.resolveWith(
+    (s) => s.contains(WidgetState.selected)
+        ? c.gold.withValues(alpha: 0.32)
+        : c.text.withValues(alpha: 0.08),
+  ),
+  trackOutlineColor: WidgetStateProperty.resolveWith(
+    (s) => s.contains(WidgetState.selected)
+        ? c.gold.withValues(alpha: 0.6)
+        : c.text.withValues(alpha: 0.2),
+  ),
+);
+
+ThemeData _build(ZarixColors c) {
+  final scheme = ColorScheme.fromSeed(
+    seedColor: c.gold,
+    brightness: c.brightness,
+  ).copyWith(
+    primary: c.gold,
+    onPrimary: c.background,
+    secondaryContainer: c.gold.withValues(alpha: 0.18),
+    onSecondaryContainer: c.gold,
+    surface: c.background,
+    onSurface: c.text,
+    onSurfaceVariant: c.muted,
+    outline: c.border,
+  );
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     fontFamily: 'Vazirmatn',
-    // The shell paints the background so that frosted panels have a glow to blur.
+    // The shell paints the base layer, so pages stay transparent.
     scaffoldBackgroundColor: Colors.transparent,
     canvasColor: c.background,
   );
   return base.copyWith(
     extensions: [c],
     dividerColor: c.border,
-    appBarTheme: AppBarTheme(
+    appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       centerTitle: false,
     ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      indicatorColor: c.gold.withValues(alpha: 0.18),
-      height: 60,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (s) => TextStyle(
-          fontFamily: 'Vazirmatn',
-          fontSize: 10.5,
-          color: s.contains(WidgetState.selected) ? c.gold : c.muted,
-        ),
-      ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(
-          size: 22,
-          color: s.contains(WidgetState.selected) ? c.gold : c.muted,
-        ),
-      ),
+    inputDecorationTheme: _inputs(c),
+    switchTheme: _switches(c),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: c.gold),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: const Color(0xFF26242A),
+      contentTextStyle: TextStyle(fontFamily: 'Vazirmatn', color: c.text),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: c.card,
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: c.border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: c.gold),
+    filledButtonTheme: _filled(c),
+    outlinedButtonTheme: _outlined(c),
+    textButtonTheme: _text(c),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(
+        foregroundColor: c.text,
+        highlightColor: c.gold.withValues(alpha: 0.12),
       ),
     ),
   );

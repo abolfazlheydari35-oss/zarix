@@ -104,6 +104,46 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('the gold line wraps around in both directions', (tester) async {
+    await start(tester);
+    // Backwards from the first card reaches the last one (ounce).
+    await tester.fling(
+      find.text('طلای ۱۸ عیار'),
+      const Offset(300, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('انس جهانی طلا'), findsOneWidget);
+    // Forward past the last card comes back to the first.
+    await tester.fling(
+      find.text('انس جهانی طلا'),
+      const Offset(-300, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('طلای ۱۸ عیار'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await finish(tester);
+  });
+
+  testWidgets('themes change card colours, never the base colour', (
+    tester,
+  ) async {
+    final state = await start(tester);
+    for (final palette in ZarixColors.all) {
+      await state.setPalette(palette);
+      await tester.pumpAndSettle();
+      final ctx = tester.element(find.byType(Scaffold).first);
+      expect(
+        ZarixColors.of(ctx).background,
+        ZarixColors.baseColor,
+        reason: palette.id,
+      );
+      expect(ZarixColors.of(ctx).surface.card, palette.card);
+    }
+    await finish(tester);
+  });
+
   testWidgets('every calculator mode renders', (tester) async {
     final state = await start(tester);
     for (var mode = 0; mode < 6; mode++) {

@@ -24,7 +24,6 @@ class GoldScreen extends StatelessWidget {
           'قیمت‌ها نرخ مرجع بازار هستند، نه قیمت خرید یا فروش مغازه.',
         ),
       ),
-      Attribution(),
     ],
   );
 }
@@ -44,7 +43,6 @@ class CurrenciesScreen extends StatelessWidget {
           icon: const Icon(Icons.swap_horiz),
           label: const Text('تبدیل ارزها'),
         ),
-        const Attribution(),
       ],
     );
   }

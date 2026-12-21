@@ -15,6 +15,50 @@ grep -q 'android:allowBackup' "$manifest" ||
   sed -i 's|<application|<application android:allowBackup="false"|' "$manifest"
 cp -r tool/android_res/. android/app/src/main/res/
 
+# Ask Android for the display's highest refresh rate (e.g. 120 Hz) at the current
+# resolution. The system may still choose a lower rate (battery saver, thermal
+# limits), and 60 Hz screens are unaffected.
+activity=$(find android/app/src/main -name MainActivity.kt | head -1)
+if [ -n "$activity" ]; then
+  cat > "$activity" <<'KOTLIN'
+package ir.zarix.zarix
+
+import android.os.Build
+import android.os.Bundle
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        requestHighRefreshRate()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        requestHighRefreshRate()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun requestHighRefreshRate() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        val display = windowManager.defaultDisplay ?: return
+        val current = display.mode
+        val best = display.supportedModes
+            .filter {
+                it.physicalWidth == current.physicalWidth &&
+                    it.physicalHeight == current.physicalHeight
+            }
+            .maxByOrNull { it.refreshRate } ?: return
+        val params = window.attributes
+        params.preferredDisplayModeId = best.modeId
+        window.attributes = params
+    }
+}
+KOTLIN
+else
+  echo "MainActivity.kt not found; refresh-rate request skipped." >&2
+fi
+
 # Both debug and release APKs use the same persistent upload key so a new
 # workflow build can update an already-installed ZARIX APK without uninstalling.
 : "${ZARIX_KEYSTORE_BASE64:?Missing GitHub secret ZARIX_KEYSTORE_BASE64}"

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:zarix_core/zarix_core.dart';
 
 import '../app/state.dart';
 import '../app/theme.dart';
 import 'screens/calculator.dart';
-import 'widgets/widgets.dart';
 import 'screens/charts.dart';
 import 'screens/home.dart';
 import 'screens/markets.dart';
 import 'screens/settings.dart';
+import 'widgets/widgets.dart';
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -108,43 +109,143 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         bottomNavigationBar: SafeArea(
           top: false,
           child: Panel(
-            margin: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-            padding: EdgeInsets.zero,
-            child: MediaQuery.removePadding(
-              context: context,
-              removeBottom: true,
-              removeTop: true,
-              child: NavigationBar(
-                selectedIndex: app.tab,
-                onDestinationSelected: app.goTo,
-                destinations: const [
-                  NavigationDestination(
-                    icon: Icon(Icons.home_outlined),
-                    label: 'خانه',
+            margin: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            child: Row(
+              children: [
+                // Visual order: Home sits in the middle, larger than the rest.
+                for (final item in _navItems)
+                  Expanded(
+                    flex: item.index == 0 ? 3 : 2,
+                    child: _NavItem(
+                      item: item,
+                      selected: app.tab == item.index,
+                      onTap: () => app.goTo(item.index),
+                    ),
                   ),
-                  NavigationDestination(
-                    icon: Icon(Icons.toll_outlined),
-                    label: 'طلا و سکه',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.currency_exchange),
-                    label: 'ارزها',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.calculate_outlined),
-                    label: 'حسابگر',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.show_chart),
-                    label: 'نمودار',
-                  ),
-                  NavigationDestination(icon: Icon(Icons.tune), label: 'تنظیمات'),
-                ],
-              ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _NavSpec {
+  const _NavSpec(this.index, this.icon, this.selectedIcon, this.label);
+  final int index;
+  final IconData icon, selectedIcon;
+  final String label;
+}
+
+/// Tab indexes are unchanged; only the on-screen order puts Home in the middle.
+const _navItems = [
+  _NavSpec(1, Icons.toll_outlined, Icons.toll, 'طلا و سکه'),
+  _NavSpec(2, Icons.currency_exchange, Icons.currency_exchange, 'ارزها'),
+  _NavSpec(0, Icons.home_outlined, Icons.home_rounded, 'خانه'),
+  _NavSpec(3, Icons.calculate_outlined, Icons.calculate, 'حسابگر'),
+  _NavSpec(4, Icons.show_chart, Icons.show_chart, 'نمودار'),
+  _NavSpec(5, Icons.tune, Icons.tune, 'تنظیمات'),
+];
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
+  final _NavSpec item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ZarixColors.of(context);
+    final home = item.index == 0;
+    final Widget mark = home
+        ? AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: selected
+                    ? [c.gold, Color.lerp(c.gold, c.card, 0.4)!]
+                    : [
+                        c.gold.withValues(alpha: 0.28),
+                        c.gold.withValues(alpha: 0.12),
+                      ],
+              ),
+              border: Border.all(color: c.gold.withValues(alpha: 0.7)),
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: c.gold.withValues(alpha: 0.35),
+                        blurRadius: 12,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Icon(
+              selected ? item.selectedIcon : item.icon,
+              size: 28,
+              color: selected ? c.card : c.gold,
+            ),
+          )
+        : AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            width: 46,
+            height: 30,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              color: selected ? c.gold.withValues(alpha: 0.18) : null,
+            ),
+            child: Icon(
+              selected ? item.selectedIcon : item.icon,
+              size: 22,
+              color: selected ? c.gold : c.muted,
+            ),
+          );
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${item.label}\nبرگه ${faDigits('${_position(item) + 1}')} از ۶',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              mark,
+              const SizedBox(height: 3),
+              Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: home ? 11.5 : 10.5,
+                  fontWeight: home ? FontWeight.w700 : FontWeight.w400,
+                  color: selected || home ? c.gold : c.muted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 0-based tab number as reported to accessibility, following the tab index.
+  static int _position(_NavSpec item) => item.index;
 }

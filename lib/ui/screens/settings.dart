@@ -5,7 +5,7 @@ import '../../app/state.dart';
 import '../../app/theme.dart';
 import '../widgets/widgets.dart';
 
-const appVersion = '1.1.0';
+const appVersion = '1.2.0';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -79,33 +79,6 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
         ),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'منابع داده',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 8),
-              if (app.market.statuses.isEmpty)
-                const Muted('هنوز بررسی نشده است.'),
-              for (final s in app.market.statuses)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Muted(
-                    '${s.name}: ${s.state == SourceState.ok ? 'فعال (${faDigits('${s.count}')} قیمت)' : s.messageFa}',
-                    size: 13,
-                  ),
-                ),
-              const Muted(
-                'NerkhAra منبع اصلی است (هر ۱۰ دقیقه). Iran Market (داده‌ی TGJU، حدود هر '
-                '۳۰ دقیقه) پشتیبان و منبع تاریخچه است. قیمت‌ها لحظه‌ای نیستند.',
-              ),
-              const Attribution(),
-            ],
-          ),
-        ),
         const Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,9 +106,39 @@ class SettingsScreen extends StatelessWidget {
                 'توصیه‌ی سرمایه‌گذاری نیست.',
               ),
               SizedBox(height: 6),
-              Muted('نسخه ۱٫۱٫۰ · قلم Vazirmatn (مجوز OFL)'),
+              Muted('نسخه ۱٫۲٫۰ · قلم Vazirmatn (مجوز OFL)'),
             ],
           ),
+        ),
+        // The only place that names the price sources.
+        const SizedBox(height: 4),
+        const _SourceNote(),
+      ],
+    );
+  }
+}
+
+class _SourceNote extends StatelessWidget {
+  const _SourceNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final c = ZarixColors.of(context);
+    final small = TextStyle(color: c.muted, fontSize: 11, height: 1.7);
+    return Column(
+      children: [
+        const Attribution(),
+        for (final s in app.market.statuses)
+          Text(
+            '${s.name}: ${s.state == SourceState.ok ? 'فعال (${faDigits('${s.count}')} قیمت)' : s.messageFa}',
+            textAlign: TextAlign.center,
+            style: small,
+          ),
+        Text(
+          'نرخ‌ها مرجع بازار آزاد هستند و لحظه‌ای نیستند؛ تاریخچه‌ی نمودار از Iran Market است.',
+          textAlign: TextAlign.center,
+          style: small,
         ),
       ],
     );
@@ -174,7 +177,7 @@ class _Swatch extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(11),
                   gradient: LinearGradient(
-                    colors: [palette.background, palette.glow, palette.gold],
+                    colors: [palette.card, palette.glow, palette.gold],
                   ),
                 ),
               ),

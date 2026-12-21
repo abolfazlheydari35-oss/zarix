@@ -40,7 +40,6 @@ class CalculatorScreen extends StatelessWidget {
         // Offstage keeps every mode's inputs while switching.
         for (var i = 0; i < panels.length; i++)
           Offstage(offstage: i != app.calcMode, child: panels[i]),
-        const Attribution(),
       ],
     );
   }

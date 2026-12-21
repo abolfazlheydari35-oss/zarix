@@ -150,10 +150,9 @@ class _ChartsScreenState extends State<ChartsScreen> {
           },
         ),
         const Muted(
-          'داده‌ها پایانیِ روزانه‌ی Iran Market هستند و قیمت لحظه‌ای نیستند. '
+          'داده‌ها پایانیِ روزانه هستند و قیمت لحظه‌ای نیستند. '
           'در نمای هفتگی و ماهانه آخرین قیمت هر دوره نمایش داده می‌شود.',
         ),
-        const Attribution(history: true),
       ],
     );
   }
