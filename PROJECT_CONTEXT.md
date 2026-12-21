@@ -341,6 +341,27 @@ The following requests are the active implementation brief for the next version.
 
 **Acceptance criteria:** There are no Alerts or Tips sections, cards, headings, or navigation destinations left in the app; genuine essential error feedback still works.
 
+
+### EDIT-007 — Noisy-glass section backgrounds, matte-plastic cards, and fixed base-layer color
+
+**Purpose:** Establish a clear material distinction between the background behind the app's sections and the cards placed on top of it, while making theme changes affect card colors without recoloring the underlying base layer.
+
+**Requirements:**
+- Give the background/backdrop behind the app's sections a consistent **noisy-glass** appearance: a refined translucent glass-like surface with a subtle, fine-grain noise texture. The texture must be restrained, premium, and low-contrast; it must not look like visual static, dirt, or heavy grain.
+- Cards must **not** use the same glass material. Give cards a distinct **matte-plastic** appearance: softly diffused, smooth, non-glassy surfaces with restrained depth, gentle highlights, and subtle shadows. Avoid transparent glass cards, strong blur-through, glossy/wet finishes, or excessive shine.
+- Keep the underlying base/background color (the layer beneath the section surfaces and cards) **fixed and identical across every selectable theme**. Switching themes must not change this base color.
+- Theme selection should change the **card colors** according to the selected palette. Preserve each theme's coordinated card color treatment, contrast, and readable text/icons. Do not recolor the fixed base layer when the theme changes.
+- Keep the material distinction consistent across all app sections and all selectable themes. Do not change layouts, financial logic, navigation, or unrelated components as part of this material/color refinement.
+- Implement the noise and surface effects efficiently: prefer a lightweight reusable texture/decoration and avoid costly per-frame rendering, excessive blur, or large unoptimized assets. Keep scrolling and transitions responsive.
+
+**Acceptance criteria:**
+- Every section uses the same fixed-color base layer, regardless of the selected theme.
+- The section background visibly reads as subtle noisy glass.
+- Cards visibly read as matte plastic, not glass; their colors change when the user switches themes.
+- Theme switching changes card colors while leaving the underlying base color unchanged.
+- The visual distinction is consistent across screens, with readable content and no noticeable performance regression.
+- Verify all selectable themes and inspect the result on the app's actual UI; document any visual/device checks that could not be performed.
+
 ---
 
 **Implementation and reporting rules for this edit queue:**
