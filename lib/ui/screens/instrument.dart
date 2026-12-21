@@ -45,6 +45,7 @@ class _InstrumentScreenState extends State<InstrumentScreen> {
       child: Scaffold(
         appBar: AppBar(
           toolbarHeight: 64,
+          leading: const BackButton(),
           title: Text(
             instrument.nameFa,
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),

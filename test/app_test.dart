@@ -153,7 +153,8 @@ void main() {
     // The test history is empty, so the chart offers a retry instead of a plot.
     expect(find.text('تلاش دوباره'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.pageBack();
+    expect(find.byType(BackButton), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.byType(InstrumentScreen), findsNothing);
     await finish(tester);
