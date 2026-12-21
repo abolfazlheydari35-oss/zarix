@@ -33,7 +33,7 @@ class ZarixColors extends ThemeExtension<ZarixColors> {
   final ZarixColors? palette;
 
   /// The one base colour under every section, identical in every theme.
-  static const baseColor = Color(0xFF0B0B0D);
+  static const baseColor = Color(0xFF1B1A1F);
   static const _baseText = Color(0xFFF4EFE6);
   static const _baseMuted = Color(0xFF9C968D);
   static const _baseGold = Color(0xFFD8BC8A);

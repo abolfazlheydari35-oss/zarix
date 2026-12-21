@@ -3,6 +3,7 @@ import 'package:zarix_core/zarix_core.dart';
 
 import '../../app/state.dart';
 import '../../app/theme.dart';
+import '../screens/instrument.dart';
 import 'instrument_icon.dart';
 import 'widgets.dart';
 
@@ -115,8 +116,9 @@ class _PriceLineState extends State<PriceLine> {
                       ),
                     ),
                   );
-                  // The card entering the centre fades from 0 to 1 together
-                  // with a small scale change; the leaving one fades out.
+                  // The card entering the centre brightens and grows; the one
+                  // leaving dims. It never goes fully transparent, so a card can
+                  // not vanish if the scroll position is not known yet.
                   return AnimatedBuilder(
                     animation: controller,
                     child: card,
@@ -125,9 +127,9 @@ class _PriceLineState extends State<PriceLine> {
                         1 - _distance(index),
                       );
                       return Opacity(
-                        opacity: t,
+                        opacity: 0.5 + 0.5 * t,
                         child: Transform.scale(
-                          scale: 0.92 + 0.08 * t,
+                          scale: 0.93 + 0.07 * t,
                           child: child,
                         ),
                       );
@@ -163,12 +165,22 @@ class _PriceCard extends StatelessWidget {
       highlight: hero,
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
+      onTap: () => openInstrument(context, instrument),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              InstrumentIcon(instrument, size: hero ? 38 : 34),
+              Container(
+                width: hero ? 44 : 40,
+                height: hero ? 44 : 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(13),
+                  color: c.text.withValues(alpha: 0.07),
+                ),
+                child: InstrumentIcon(instrument, size: hero ? 30 : 27),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -200,9 +212,19 @@ class _PriceCard extends StatelessWidget {
               ),
             ),
           ),
-          Muted(
-            q == null ? 'داده در دسترس نیست' : '$unit · ${instrument.unitFa}',
-            size: 13,
+          Row(
+            children: [
+              Expanded(
+                child: Muted(
+                  q == null
+                      ? 'داده در دسترس نیست'
+                      : '$unit · ${instrument.unitFa}',
+                  size: 13,
+                ),
+              ),
+              Text('نمودار', style: TextStyle(color: c.gold, fontSize: 12.5)),
+              Icon(Icons.chevron_left, size: 18, color: c.gold),
+            ],
           ),
           const SizedBox(height: 4),
           QuoteMeta(q),

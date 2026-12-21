@@ -7,6 +7,7 @@ import '../widgets/instrument_icon.dart';
 import '../widgets/price_line.dart';
 import '../widgets/widgets.dart';
 import 'home.dart';
+import 'instrument.dart';
 
 class GoldScreen extends StatelessWidget {
   const GoldScreen({super.key});
@@ -55,9 +56,10 @@ class _CurrencyRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final c = ZarixColors.of(context);
+    final c = ZarixColors.of(context).surface;
     final q = app.market[instrument];
     return Panel(
+      onTap: () => openInstrument(context, instrument),
       child: Column(
         children: [
           Row(
@@ -90,6 +92,8 @@ class _CurrencyRow extends StatelessWidget {
                   Muted(q == null ? 'در دسترس نیست' : app.moneyUnit),
                 ],
               ),
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_left, color: c.muted),
             ],
           ),
           const SizedBox(height: 10),

@@ -5,7 +5,7 @@ import '../../app/state.dart';
 import '../../app/theme.dart';
 import '../widgets/widgets.dart';
 
-const appVersion = '1.2.0';
+const appVersion = '1.3.0';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -13,100 +13,98 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    Widget toggle(
-      String title,
-      bool value,
-      ValueChanged<bool> onChanged, [
-      String? sub,
-    ]) => SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(title),
-      subtitle: sub == null ? null : Muted(sub),
-      value: value,
-      onChanged: onChanged,
-    );
+    const divider = Divider(height: 1, indent: 70);
+
+    Future<void> refresh() async {
+      final messenger = ScaffoldMessenger.of(context);
+      final message = await app.refresh();
+      messenger.showSnackBar(
+        SnackBar(content: Text(message ?? 'درخواست به‌روزرسانی انجام شد')),
+      );
+    }
 
     return Page(
       children: [
+        const SectionTitle('ظاهر'),
         Panel(
+          padding: const EdgeInsets.all(16),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Muted('رنگ‌بندی'),
+              const Text(
+                'رنگ‌بندی کارت‌ها',
+                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
+              const Muted('فقط رنگ کارت‌ها عوض می‌شود', size: 12),
+              const SizedBox(height: 12),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 10,
+                runSpacing: 10,
                 children: [
                   for (final p in ZarixColors.all)
                     _Swatch(p, p.id == app.palette.id, () => app.setPalette(p)),
                 ],
               ),
-              toggle(
-                'نمایش قیمت‌ها به ریال',
-                app.showRial,
-                app.setRial,
-                'حسابگر زیورآلات و جزئیات محاسبه به تومان می‌مانند',
+            ],
+          ),
+        ),
+        const SectionTitle('قیمت‌ها'),
+        Panel(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              SettingRow(
+                icon: Icons.payments_outlined,
+                title: 'نمایش قیمت‌ها به ریال',
+                subtitle: 'حسابگر زیورآلات و جزئیات محاسبه به تومان می‌مانند',
+                trailing: Switch(value: app.showRial, onChanged: app.setRial),
+                onTap: () => app.setRial(!app.showRial),
               ),
-              toggle(
-                'به‌روزرسانی خودکار',
-                app.autoRefresh,
-                app.setAuto,
-                'هر ۱۰ دقیقه، فقط وقتی برنامه باز است',
+              divider,
+              SettingRow(
+                icon: Icons.autorenew,
+                title: 'به‌روزرسانی خودکار',
+                subtitle: 'هر ۱۰ دقیقه، فقط وقتی برنامه باز است',
+                trailing: Switch(value: app.autoRefresh, onChanged: app.setAuto),
+                onTap: () => app.setAuto(!app.autoRefresh),
               ),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: app.loading
-                      ? null
-                      : () async {
-                          final messenger = ScaffoldMessenger.of(context);
-                          final message = await app.refresh();
-                          messenger.showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                message ?? 'درخواست به‌روزرسانی انجام شد',
-                              ),
-                            ),
-                          );
-                        },
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('به‌روزرسانی دستی'),
-                ),
+              divider,
+              SettingRow(
+                icon: Icons.refresh_rounded,
+                title: 'به‌روزرسانی دستی',
+                subtitle: 'دریافت دوباره‌ی قیمت‌ها',
+                trailing: app.loading
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.chevron_left),
+                onTap: app.loading ? null : refresh,
               ),
             ],
           ),
         ),
+        const SectionTitle('درباره'),
         const Panel(
+          padding: EdgeInsets.zero,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('حریم خصوصی', style: TextStyle(fontWeight: FontWeight.w700)),
-              SizedBox(height: 6),
-              Muted(
-                'ZARIX حساب کاربری ندارد و اطلاعات شخصی جمع‌آوری نمی‌کند. فقط قیمت‌ها و '
-                'تنظیمات روی گوشی ذخیره می‌شوند. برای دریافت قیمت به سرور منبع داده متصل می‌شود.',
+              SettingRow(
+                icon: Icons.lock_outline,
+                title: 'حریم خصوصی',
+                subtitle:
+                    'حساب کاربری ندارد و اطلاعات شخصی جمع نمی‌کند. فقط قیمت‌ها و '
+                    'تنظیمات روی گوشی ذخیره می‌شوند.',
               ),
-            ],
-          ),
-        ),
-        const Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'درباره ZARIX',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              divider,
+              SettingRow(
+                icon: Icons.info_outline,
+                title: 'ZARIX نسخه ۱٫۳٫۰',
+                subtitle:
+                    'نمای بازار طلا، سکه و ارز و ماشین‌حساب مالی؛ توصیه‌ی '
+                    'سرمایه‌گذاری نیست. قلم Vazirmatn (مجوز OFL)',
               ),
-              SizedBox(height: 6),
-              Muted(
-                'نمای بازار طلا، سکه و ارز و ماشین‌حساب مالی. اطلاعات صرفاً مرجع است و '
-                'توصیه‌ی سرمایه‌گذاری نیست.',
-              ),
-              SizedBox(height: 6),
-              Muted('نسخه ۱٫۲٫۰ · قلم Vazirmatn (مجوز OFL)'),
             ],
           ),
         ),
@@ -157,32 +155,39 @@ class _Swatch extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
+      label: palette.nameFa,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
-        child: Container(
-          width: 92,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: 96,
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: selected ? c.gold : c.border,
-              width: selected ? 1.6 : 1,
+              color: selected ? c.gold : c.text.withValues(alpha: 0.12),
+              width: selected ? 1.8 : 1,
             ),
           ),
           child: Column(
             children: [
               Container(
-                height: 34,
+                height: 36,
+                alignment: AlignmentDirectional.topEnd,
+                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(10),
                   gradient: LinearGradient(
                     colors: [palette.card, palette.glow, palette.gold],
                   ),
                 ),
+                child: selected
+                    ? const Icon(Icons.check_circle, size: 16, color: Colors.white)
+                    : null,
               ),
-              const SizedBox(height: 4),
-              Text(palette.nameFa, style: const TextStyle(fontSize: 11)),
+              const SizedBox(height: 5),
+              Text(palette.nameFa, style: const TextStyle(fontSize: 11.5)),
             ],
           ),
         ),

@@ -5,6 +5,7 @@ import '../../app/state.dart';
 import '../../app/theme.dart';
 import '../widgets/price_line.dart';
 import '../widgets/widgets.dart';
+import 'instrument.dart';
 
 /// The three price lines, shared with the gold and coin screen.
 const goldLine = [
@@ -28,36 +29,52 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final c = ZarixColors.of(context);
     final times = app.market.quotes.values.map((q) => q.fetchedAt).toList()
       ..sort();
 
-    Widget action(IconData icon, String label, VoidCallback onTap) => Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            children: [
-              Icon(icon, color: c.gold, size: 22),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 11.5),
-              ),
-            ],
+    Widget tile(IconData icon, String label, String hint, VoidCallback onTap) =>
+        Expanded(
+          child: Panel(
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.all(14),
+            onTap: onTap,
+            child: Builder(
+              builder: (context) {
+                final c = ZarixColors.of(context);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: c.gold.withValues(alpha: 0.15),
+                      ),
+                      child: Icon(icon, size: 21, color: c.gold),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Muted(hint, size: 11.5),
+                  ],
+                );
+              },
+            ),
           ),
-        ),
-      ),
-    );
+        );
 
     return Page(
       children: [
         const OfflineBanner(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
           child: Muted(
             times.isEmpty
                 ? (app.loading
@@ -69,28 +86,43 @@ class HomeScreen extends StatelessWidget {
         const PriceLine(title: 'طلا', instruments: goldLine, hero: true),
         const PriceLine(title: 'سکه', instruments: coinLine),
         const PriceLine(title: 'ارز', instruments: currencyLine),
-        Panel(
-          padding: const EdgeInsets.all(8),
-          child: Row(
-            children: [
-              action(
-                Icons.currency_exchange,
-                'تبدیل ارز',
-                () => app.goTo(3, mode: 0),
-              ),
-              action(
-                Icons.scale_outlined,
-                'ارزش طلا',
-                () => app.goTo(3, mode: 2),
-              ),
-              action(
-                Icons.diamond_outlined,
-                'زیورآلات',
-                () => app.goTo(3, mode: 5),
-              ),
-              action(Icons.show_chart, 'نمودار', () => app.goTo(4)),
-            ],
-          ),
+        const SectionTitle('دسترسی سریع'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            tile(
+              Icons.currency_exchange,
+              'تبدیل ارز',
+              'ارز به ارز',
+              () => app.goTo(3, mode: 0),
+            ),
+            const SizedBox(width: 12),
+            tile(
+              Icons.scale_outlined,
+              'ارزش طلا',
+              'وزن و عیار',
+              () => app.goTo(3, mode: 2),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            tile(
+              Icons.diamond_outlined,
+              'زیورآلات',
+              'برآورد قیمت',
+              () => app.goTo(3, mode: 5),
+            ),
+            const SizedBox(width: 12),
+            tile(
+              Icons.show_chart,
+              'نمودار طلا',
+              'طلای ۱۸ عیار',
+              () => openInstrument(context, Instrument.gold18),
+            ),
+          ],
         ),
       ],
     );

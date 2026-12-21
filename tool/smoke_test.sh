@@ -26,11 +26,11 @@ shot home-swiped
 dump
 
 # Tap each tab at the position Android reports for it, and require the screen
-# to actually change. Tabs are labelled "... برگه N از ۶" by Flutter.
+# to actually change. Tabs are labelled "... برگه N از ۵" by the app.
 screen() { adb shell cat /sdcard/ui.xml | grep -oE 'content-desc="[^"]+"'; }
 previous=$(screen)
-for tab in ۲ ۳ ۴ ۵ ۶ ۱; do
-  bounds=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep "برگه $tab از ۶" |
+for tab in ۲ ۳ ۴ ۵ ۱; do
+  bounds=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep "برگه $tab از ۵" |
     grep -oE 'bounds="[^"]+"' | head -1)
   read -r x1 y1 x2 y2 < <(echo "$bounds" | grep -oE '[0-9]+' | tr '\n' ' '; echo)
   adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))

@@ -1,8 +1,3 @@
-import 'dart:async';
-import 'dart:math' as math;
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zarix_core/zarix_core.dart';
@@ -10,8 +5,8 @@ import 'package:zarix_core/zarix_core.dart';
 import '../../app/state.dart';
 import '../../app/theme.dart';
 
-/// Matte-plastic card: an opaque, softly lit surface in the palette's card
-/// colour. No blur and no transparency, so it never reads as glass.
+/// Fluent-style card: a layered, nearly opaque surface in the palette's card
+/// colour with a hairline border. It sits on the Mica base, never on a texture.
 class Panel extends StatelessWidget {
   const Panel({
     super.key,
@@ -30,30 +25,29 @@ class Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = ZarixColors.of(context).surface;
     final dark = p.brightness == Brightness.dark;
-    final radius = BorderRadius.circular(22);
-    Color mix(Color to, double t) => Color.lerp(p.card, to, t)!;
+    final radius = BorderRadius.circular(16);
     final surface = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
+        color: p.card.withValues(alpha: 0.95),
+        // A faint light from above, like a layer lifted off the base.
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            mix(Colors.white, dark ? (highlight ? 0.10 : 0.06) : 0.0),
-            p.card,
-            mix(Colors.black, dark ? 0.16 : 0.04),
+            Colors.white.withValues(alpha: dark ? (highlight ? 0.08 : 0.05) : 0.0),
+            Colors.white.withValues(alpha: 0),
           ],
-          stops: const [0, 0.35, 1],
         ),
         border: Border.all(
           color: highlight
-              ? p.gold.withValues(alpha: 0.38)
-              : p.border.withValues(alpha: dark ? 0.7 : 0.9),
+              ? p.gold.withValues(alpha: 0.5)
+              : p.text.withValues(alpha: dark ? 0.09 : 0.10),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.38 : 0.10),
-            blurRadius: 14,
+            color: Colors.black.withValues(alpha: dark ? 0.30 : 0.10),
+            blurRadius: 16,
             offset: const Offset(0, 6),
           ),
         ],
@@ -77,133 +71,136 @@ class Panel extends StatelessWidget {
   }
 }
 
-/// Fine grain generated once and tiled over the base layer.
-class _Noise {
-  static ui.Image? image;
-  static Future<void>? _loading;
-  static const _size = 96;
-
-  static Future<void> load() => _loading ??= () async {
-    final rnd = math.Random(7);
-    final bytes = Uint8List(_size * _size * 4);
-    for (var i = 0; i < _size * _size; i++) {
-      final v = rnd.nextInt(256);
-      final light = v >= 128;
-      final a = ((light ? v - 128 : 127 - v) * 0.11).round();
-      bytes[i * 4] = light ? 255 : 0;
-      bytes[i * 4 + 1] = light ? 255 : 0;
-      bytes[i * 4 + 2] = light ? 255 : 0;
-      bytes[i * 4 + 3] = a;
-    }
-    final c = Completer<ui.Image>();
-    ui.decodeImageFromPixels(
-      bytes,
-      _size,
-      _size,
-      ui.PixelFormat.rgba8888,
-      c.complete,
-    );
-    image = await c.future;
-  }();
-}
-
-/// Noisy-glass base layer behind every section. Its colour is fixed: switching
-/// themes only recolours the cards on top of it.
-class Backdrop extends StatefulWidget {
+/// Mica-style base under every screen: a calm, tinted layer made of plain
+/// gradients, identical in every theme. Switching themes only recolours cards.
+class Backdrop extends StatelessWidget {
   const Backdrop({super.key, required this.child});
   final Widget child;
 
   @override
-  State<Backdrop> createState() => _BackdropState();
-}
-
-class _BackdropState extends State<Backdrop> {
-  @override
-  void initState() {
-    super.initState();
-    _Noise.load().then((_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    return ColoredBox(
-      color: ZarixColors.baseColor,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Painted once; scrolling content never repaints it.
-          RepaintBoundary(
-            child: IgnorePointer(
-              child: CustomPaint(painter: _GlassPainter(_Noise.image, dpr)),
-            ),
-          ),
-          widget.child,
-        ],
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF28262E), Color(0xFF1B1A1F), Color(0xFF151419)],
       ),
-    );
-  }
+    ),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        // Painted once; scrolling content never repaints it.
+        const RepaintBoundary(
+          child: IgnorePointer(child: CustomPaint(painter: _MicaPainter())),
+        ),
+        child,
+      ],
+    ),
+  );
 }
 
-class _GlassPainter extends CustomPainter {
-  _GlassPainter(this.noise, this.dpr);
-  final ui.Image? noise;
-  final double dpr;
+class _MicaPainter extends CustomPainter {
+  const _MicaPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    // Neutral sheen, the same in every theme.
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [Color(0x14FFFFFF), Color(0x00FFFFFF), Color(0x0AFFFFFF)],
-          stops: [0, 0.5, 1],
-        ).createShader(rect),
-    );
-    for (final (center, alpha) in [
-      (const Alignment(1, -0.8), 0x2A),
-      (const Alignment(-1.1, 0.6), 0x1C),
-    ]) {
+    void bloom(Alignment at, Color color, double radius) {
       canvas.drawRect(
         rect,
         Paint()
           ..shader = RadialGradient(
-            center: center,
-            radius: 0.9,
-            colors: [Color(0x00B9AFA0 | (alpha << 24)), const Color(0x00B9AFA0)],
+            center: at,
+            radius: radius,
+            colors: [color, color.withValues(alpha: 0)],
           ).createShader(rect),
       );
     }
-    final n = noise;
-    if (n != null) {
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..filterQuality = FilterQuality.none
-          ..shader = ImageShader(
-            n,
-            TileMode.repeated,
-            TileMode.repeated,
-            Float64List.fromList([
-              1 / dpr, 0, 0, 0, //
-              0, 1 / dpr, 0, 0,
-              0, 0, 1, 0,
-              0, 0, 0, 1,
-            ]),
-          ),
-      );
-    }
+
+    // Soft colour like a wallpaper showing through frosted glass.
+    bloom(const Alignment(1.0, -0.85), const Color(0x445B6EE1), 0.95);
+    bloom(const Alignment(-1.1, -0.1), const Color(0x30B455A0), 0.9);
+    bloom(const Alignment(0.7, 1.0), const Color(0x2A2FA39A), 0.9);
   }
 
   @override
-  bool shouldRepaint(_GlassPainter old) =>
-      old.noise != noise || old.dpr != dpr;
+  bool shouldRepaint(_MicaPainter old) => false;
+}
+
+/// Small heading above a group of cards.
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+    ),
+  );
+}
+
+/// One row of a settings-style list: icon tile, title, caption and a control.
+class SettingRow extends StatelessWidget {
+  const SettingRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+  });
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ZarixColors.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: c.gold.withValues(alpha: 0.14),
+              ),
+              child: Icon(icon, size: 21, color: c.gold),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Muted(subtitle!, size: 12),
+                  ],
+                ],
+              ),
+            ),
+            if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class Muted extends StatelessWidget {

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zarix/app/app.dart';
 import 'package:zarix/app/state.dart';
 import 'package:zarix/app/theme.dart';
+import 'package:zarix/ui/screens/instrument.dart';
 import 'package:zarix_core/zarix_core.dart';
 
 /// Test-only prices. Never shipped as live data.
@@ -67,7 +68,7 @@ void main() {
 
   testWidgets('navigates through every tab without errors', (tester) async {
     final state = await start(tester);
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 5; i++) {
       state.goTo(i);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -77,7 +78,7 @@ void main() {
 
   testWidgets('all six palettes apply and persist', (tester) async {
     final state = await start(tester);
-    state.goTo(5);
+    state.goTo(4);
     await tester.pumpAndSettle();
     expect(ZarixColors.all, hasLength(6));
     for (final palette in ZarixColors.all) {
@@ -141,6 +142,39 @@ void main() {
       );
       expect(ZarixColors.of(ctx).surface.card, palette.card);
     }
+    await finish(tester);
+  });
+
+  testWidgets('tapping a price opens its page with the chart', (tester) async {
+    await start(tester);
+    await tester.tap(find.text('طلای ۱۸ عیار'));
+    await tester.pumpAndSettle();
+    expect(find.byType(InstrumentScreen), findsOneWidget);
+    // The test history is empty, so the chart explains why it has no data.
+    expect(find.textContaining('داده‌ی تاریخی'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(InstrumentScreen), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('cards stay visible after switching pages', (tester) async {
+    final state = await start(tester);
+    state.goTo(2);
+    await tester.pumpAndSettle();
+    state.goTo(0);
+    await tester.pumpAndSettle();
+    final opacity = tester.widget<Opacity>(
+      find
+          .ancestor(
+            of: find.text('طلای ۱۸ عیار'),
+            matching: find.byType(Opacity),
+          )
+          .first,
+    );
+    expect(opacity.opacity, greaterThanOrEqualTo(0.5));
+    expect(find.text('طلای ۱۸ عیار'), findsOneWidget);
     await finish(tester);
   });
 
