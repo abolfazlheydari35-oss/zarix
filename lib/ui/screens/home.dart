@@ -87,7 +87,8 @@ class HomeScreen extends StatelessWidget {
         const PriceLine(title: 'سکه', instruments: coinLine),
         const PriceLine(title: 'ارز', instruments: currencyLine),
         const SectionTitle('دسترسی سریع'),
-        Row(
+        IntrinsicHeight(
+          child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             tile(
@@ -105,8 +106,10 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
+        ),
         const SizedBox(height: 12),
-        Row(
+        IntrinsicHeight(
+          child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             tile(
@@ -123,6 +126,7 @@ class HomeScreen extends StatelessWidget {
               () => openInstrument(context, Instrument.gold18),
             ),
           ],
+        ),
         ),
       ],
     );
